@@ -1,0 +1,77 @@
+@import url('./fonts.css');
+:root {
+  --paper: #ffffff;
+  --ink: #282828;
+  --muted: #606060;
+  --line: #d3d3d3;
+  --action: #b1282f;
+  --success: #2c6e49;
+  --focus: #175a92;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 "Geist Variable", "Segoe UI", sans-serif; }
+header, main, footer { max-width: 1040px; margin: auto; padding: 22px 28px; }
+header { display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.brand { color: var(--action); font-size: 24px; font-weight: 700; text-decoration: none; }
+#health { margin-left: auto; color: var(--success); font-size: 13px; }
+h1 { margin: 8px 0 26px; font-size: 28px; font-weight: 600; }
+h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+.layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.layout > section { min-width: 0; }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 5px; font-size: 14px; }
+input, select, button { font: inherit; }
+input, select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #aaaaaa; border-radius: 3px; background: white; color: var(--ink); }
+button { padding: 7px 12px; border: 1px solid #b5b5b5; border-radius: 3px; color: var(--ink); background: white; cursor: pointer; }
+button:hover { background: #eeeeee; }
+button:active { background: #dddddd; }
+button:disabled { opacity: .55; cursor: default; }
+.primary { color: white; background: var(--action); border-color: var(--action); font-weight: 600; }
+.primary:hover { background: #8e2026; }
+.primary:active { background: #73191e; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.row > label { flex: 1; min-width: 120px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-size: 14px; margin-bottom: 10px; }
+#ingredients { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#ingredients label { display: flex; align-items: center; gap: 8px; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--action); }
+.total { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+output { font-size: 26px; font-weight: 600; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+.section-head h2 { margin: 0; }
+.section-head button { font-size: 13px; }
+.order { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.order:first-child { padding-top: 0; }
+.order p { font-size: 14px; margin: 6px 0 10px; }
+.order button { padding: 4px 9px; margin: 3px 4px 3px 0; font-size: 13px; }
+[hidden] { display: none !important; }
+.order-detail { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 4px; }
+.order-detail h3 { margin: 0 0 16px; }
+.order-detail h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
+.order-facts { display: grid; grid-template-columns: minmax(0, 100px) minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14px; }
+.order-facts dt { color: var(--muted); }
+.order-facts dd { margin: 0; overflow-wrap: anywhere; }
+.order-items { padding-left: 20px; margin: 0; font-size: 14px; }
+.order-items li { margin: 4px 0; }
+.order-detail-total { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
+button, input, select, textarea, option, optgroup { font-family: inherit; }
+#status { min-height: 21px; color: var(--success); font-size: 14px; }
+#status.error { color: var(--action); }
+footer { margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 750px) {
+  .layout { grid-template-columns: 1fr; gap: 32px; }
+  header, main, footer { padding: 18px 20px; }
+  header { gap: 12px; flex-wrap: wrap; }
+  #health { margin-left: 0; }
+  h1 { font-size: 26px; }
+}
+
+dialog { width: 400px; max-width: calc(100vw - 24px); border: 1px solid var(--line); border-radius: 5px; padding: 24px; color: var(--ink); font: inherit; }
+dialog::backdrop { background: #00000066; }
+dialog form { gap: 16px; }
+dialog h2, dialog p { margin: 0; }
+[aria-invalid=true] { border-color: var(--action); }

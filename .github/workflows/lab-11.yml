@@ -1,0 +1,60 @@
+name: Lab 11
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab-11/**'
+      - '.github/workflows/lab-11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api:
+    name: Node.js API with PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab-11
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lab11_pizza
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_NAME: lab11_pizza
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PORT: '3011'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: lab-11/package-lock.json
+      - run: npm ci --no-fund --no-audit
+      - run: npm run db:init
+      - name: Start API
+        run: |
+          node src/server.js > /tmp/lab11-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3011/api/health; then break; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:3011/api/health
+      - name: Run integration tests
+        run: python tests/test_api.py http://127.0.0.1:3011
+      - name: Server log
+        if: always()
+        run: cat /tmp/lab11-server.log || true

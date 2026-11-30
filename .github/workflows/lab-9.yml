@@ -1,0 +1,37 @@
+name: Lab 9
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab-9/**'
+      - '.github/workflows/lab-9.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: JavaScript and page files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: node --check lab-9/js/script.js
+      - name: Check local links and required files
+        shell: python
+        run: |
+          from html.parser import HTMLParser
+          from pathlib import Path
+          root = Path('lab-9')
+          class Page(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  value = attrs.get('src') or (attrs.get('href') if tag == 'link' else None)
+                  if value and not value.startswith(('http:', 'https:', 'data:', '#')):
+                      assert (root / value).is_file(), value
+          Page().feed((root / 'index.html').read_text(encoding='utf-8'))
+          for name in ['css/style.css', 'css/fonts.css', 'js/script.js', 'README.md', 'Отчет_практическая_работа_9.docx']:
+              assert (root / name).is_file(), name
+          print('JavaScript, HTML assets and report verified.')

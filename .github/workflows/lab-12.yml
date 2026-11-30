@@ -1,0 +1,60 @@
+name: Lab 12
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab-12/**'
+      - '.github/workflows/lab-12.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api:
+    name: Flask API with PostgreSQL
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab-12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lab12_pizza
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_NAME: lab12_pizza
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      PORT: '5012'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: lab-12/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python init_db.py
+      - name: Start API
+        run: |
+          python run.py > /tmp/lab12-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:5012/api/health; then break; fi
+            sleep 1
+          done
+          curl --silent --show-error --fail http://127.0.0.1:5012/api/health
+      - name: Run integration tests
+        run: python tests/test_api.py http://127.0.0.1:5012
+      - name: Server log
+        if: always()
+        run: cat /tmp/lab12-server.log || true

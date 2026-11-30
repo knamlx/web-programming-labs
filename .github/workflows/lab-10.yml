@@ -1,0 +1,39 @@
+name: Lab 10
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab-10/**'
+      - '.github/workflows/lab-10.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    name: React production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab-10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: lab-10/package-lock.json
+      - run: npm ci --no-fund --no-audit
+      - run: npm run build
+      - name: Check calendar boundaries
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {monthGrid, shiftDay} from './src/calendar.js';
+          const days = monthGrid(2024, 1);
+          assert.equal(days.length, 42);
+          assert.equal(days[0].iso, '2024-01-29');
+          assert.equal(days.filter(day => day.current).length, 29);
+          assert.equal(shiftDay('2026-12-31', 1), '2027-01-01');
+          assert.equal(shiftDay('2024-03-01', -1), '2024-02-29');
+          console.log('Calendar boundaries verified.');
+          JS
