@@ -28,11 +28,13 @@
 
 ## GitHub Actions
 
-| Работа | Автоматическая проверка |
+| Работы | Workflow и назначение |
 |---|---|
+| №1–2 | Отчёты Word; отдельные workflow не предусмотрены |
+| №3–8 | [GitHub Pages](https://github.com/knamlx/web-programming-labs/actions/workflows/pages/pages-build-deployment) — общая сборка и публикация страниц |
 | [№9](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-9.yml) | Синтаксис JavaScript, локальные ресурсы страницы и наличие отчёта |
 | [№10](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-10.yml) | Сборка React и работа календаря на границах месяцев и лет |
 | [№11](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-11.yml) | REST API на Node.js с отдельной PostgreSQL |
 | [№12](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-12.yml) | REST API на Flask с отдельной PostgreSQL |
 
-Публикация статических страниц выполняется через GitHub Pages. Серверные приложения работ 11 и 12 требуют работающих сервера и базы данных.
+Для страниц работ 9 и 10 также используется общий [workflow GitHub Pages](https://github.com/knamlx/web-programming-labs/actions/workflows/pages/pages-build-deployment). Все запуски доступны в разделе [Actions](https://github.com/knamlx/web-programming-labs/actions). Серверные приложения работ 11 и 12 требуют работающих сервера и базы данных.
