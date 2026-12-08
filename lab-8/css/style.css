@@ -112,5 +112,12 @@ h1 { font-size: clamp(2.05rem, 4vw, 3rem); letter-spacing: -.035em; font-weight:
 .lesson-list small { color: var(--muted); }
 .lesson-list .current-lesson { background: #f5f1ff; color: #402098; font-weight: 700; border-left: 3px solid var(--accent); }
 
-.site-footer { margin-top: 1rem; background: #232039; color: #eeecfa; }
+/* Подвал выровнен по краям содержимого и расположен по центру страницы. */
+.site-footer {
+  width: calc(100% - clamp(2rem, 5vw, 5rem));
+  max-width: calc(1512px - clamp(2rem, 5vw, 5rem));
+  margin: 1rem auto 0;
+  background: #232039;
+  color: #eeecfa;
+}
 .site-footer a { color: inherit; }
