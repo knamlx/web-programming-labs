@@ -35,7 +35,14 @@
   max-width: 1512px;
 }
 
-.topbar { background: #fff; border-bottom: 1px solid var(--line); }
+/* Шапка ограничена той же шириной и выровнена так же, как подвал. */
+.topbar {
+  width: calc(100% - clamp(2rem, 5vw, 5rem));
+  max-width: calc(1512px - clamp(2rem, 5vw, 5rem));
+  margin-inline: auto;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
 .topbar .navbar { min-height: 68px; padding-inline: calc(var(--bs-gutter-x) / 2); }
 .brand { color: var(--ink); font-weight: 700; margin-right: 0; }
 .brand-divider { border-left: 1px solid var(--line); margin-left: .45rem; padding-left: .85rem; font-size: .88rem; color: var(--muted); font-weight: 400; }
