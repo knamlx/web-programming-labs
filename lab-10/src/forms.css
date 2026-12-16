@@ -1,0 +1,236 @@
+.calendar {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px;
+}
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calendar-head h2 {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.calendar button {
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+}
+.calendar-head button {
+  font-size: 24px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+.days button {
+  position: relative;
+  height: 30px;
+  padding: 0;
+  font-size: 13px;
+}
+.days button:hover {
+  background: #eeeeee;
+}
+.days .selected {
+  color: white;
+  background: var(--action);
+}
+.days .selected:hover {
+  background: #104772;
+}
+.days i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  left: calc(50% - 1px);
+  bottom: 2px;
+}
+.error {
+  min-height: 18px;
+  color: var(--error);
+}
+dialog {
+  color: var(--ink);
+  border: 1px solid #999999;
+  border-radius: 5px;
+  padding: 24px;
+  width: 500px;
+  max-width: calc(100vw - 24px);
+  max-height: 90vh;
+}
+dialog::backdrop {
+  background: #00000066;
+}
+dialog form {
+  display: grid;
+  gap: 12px;
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dialog-head h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.dialog-head button {
+  border: 0;
+  background: none;
+  font-size: 25px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.calendar {
+  width: 292px;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+}
+.calendar-head {
+  margin-bottom: 10px;
+}
+.calendar-head h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.calendar-head button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--muted);
+}
+.calendar-head button:hover {
+  background: #f2f4f7;
+}
+.calendar-week,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.calendar-week {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0;
+}
+.days button {
+  height: 36px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+.days button:hover,
+.days button.today {
+  background: #f2f4f7;
+}
+.days button.outside {
+  color: #777777;
+}
+.days button.selected {
+  background: var(--action);
+  color: white;
+}
+.days button.selected:hover {
+  background: #104772;
+}
+.calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.calendar-footer button {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.calendar-footer button:hover {
+  color: var(--action);
+}
+.calendar-footer button:disabled {
+  opacity: 0.7;
+}
+.calendar > .hint {
+  margin-bottom: 0;
+}
+dialog,
+.date-popup {
+  font-family: "Geist Variable", "Segoe UI", sans-serif;
+}
+.date-field {
+  display: grid;
+  gap: 5px;
+}
+.date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #aaaaaa;
+  border-radius: 3px;
+  padding: 9px 10px;
+  background: white;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+}
+.date-trigger .placeholder {
+  color: #686868;
+}
+.date-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 3px 8px #00000020;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.date-popup .calendar {
+  border-color: var(--line);
+  width: 100%;
+}
+.date-popup::backdrop {
+  background: transparent;
+}
+.calendar {
+  width: 100%;
+  border-color: var(--line);
+  border-radius: 9px;
+  padding: 8px;
+}
+.calendar-head h2 {
+  font-size: 13px;
+}
+.calendar-week {
+  font-size: 11px;
+}
+.days button {
+  height: 26px;
+  font-size: 11px;
+  border-radius: 50%;
+}
+.calendar > .hint {
+  font-size: 10px;
+}

@@ -1,9 +1,273 @@
-import {useEffect,useState} from 'react';
-import Sidebar from './components/Sidebar.jsx';import SearchBar from './components/SearchBar.jsx';import CategoryTabs from './components/CategoryTabs.jsx';import AddEventButton from './components/AddEventButton.jsx';import Calendar from './components/Calendar.jsx';import EventCard from './components/EventCard.jsx';import {initialEvents} from './data.js';
-const storageKey='eventhub.events.v1';
-function loadEvents(){try{const data=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(data)&&data.every(x=>x&&typeof x.id==='string'&&['title','category','date','time','city','place','organizer'].every(k=>typeof x[k]==='string')&&Number.isFinite(x.price)&&x.price>=0))return data}catch{}return initialEvents}
-export default function App(){const [events,setEvents]=useState(loadEvents),[section,setSection]=useState('События'),[query,setQuery]=useState(''),[city,setCity]=useState(''),[category,setCategory]=useState('Все события'),[date,setDate]=useState(''),[notice,setNotice]=useState('');
-useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(events))}catch{setNotice('Не удалось сохранить события в браузере. Изменения доступны до обновления страницы.')}},[events]);
-const scoped=events.filter(x=>(section!=='Мои события'||x.mine)&&(!city||x.city===city)&&`${x.title} ${x.place} ${x.organizer}`.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')));
-const filtered=scoped.filter(x=>(category==='Все события'||x.category===category)&&(!date||x.date===date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-return <div className="app"><Sidebar active={section} onChange={setSection}/><main><header className="top"><span>Афиша города</span><span>Короткова Н. А.</span></header><div className="title-row"><div><h1>{section==='События'?'Мероприятия':section}</h1></div><AddEventButton onAdd={x=>{setEvents(prev=>[...prev,x]);setNotice(`Добавлено: ${x.title}`);setQuery('');setCity('');setCategory('Все события');setDate('')}}/></div><SearchBar query={query} city={city} cities={[...new Set(events.map(x=>x.city))].sort()} onQuery={setQuery} onCity={setCity}/><CategoryTabs active={category} events={scoped} onChange={setCategory}/><div className="content"><section aria-label="Мероприятия"><div className="results"><h2>{date?new Date(date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'Ближайшие события'}</h2><span>Найдено: {filtered.length}</span></div>{filtered.length?<div className="events">{filtered.map(x=><EventCard key={x.id} event={x}/>)}</div>:<div className="empty"><h3>Событий пока нет</h3><p>Выберите другую дату или измените условия поиска.</p><button onClick={()=>{setDate('');setQuery('');setCity('');setCategory('Все события')}}>Сбросить фильтры</button></div>}</section><Calendar selected={date} onSelect={setDate} events={scoped.filter(x=>category==='Все события'||x.category===category)}/></div><p role="status" className="notice">{notice}</p><footer>EventHub</footer></main></div>}
+import { useState, useEffect, useRef } from "react";
+import Sidebar, { Icon, Profile } from "./components/Sidebar";
+import SearchBar from "./components/SearchBar";
+import CategoryTabs from "./components/CategoryTabs";
+import Calendar from "./components/Calendar";
+import EventCard, { formatDay } from "./components/EventCard";
+import AddEventButton from "./components/AddEventButton";
+import { initialEvents, categories, money } from "./data";
+function read(key, fallback) {
+  try {
+    let data = JSON.parse(localStorage.getItem("eventhub." + key));
+    if (Array.isArray(data)) return data;
+  } catch {}
+  return fallback;
+}
+function useList(key, fallback) {
+  const [list, set] = useState(() => read(key, fallback));
+  useEffect(() => {
+    try {
+      localStorage.setItem("eventhub." + key, JSON.stringify(list));
+    } catch {
+      console.warn("Хранилище недоступно");
+    }
+  }, [list]);
+  return [list, set];
+}
+export default function App() {
+  const [mine, setMine] = useList(
+    "mine.v2",
+    read("events.v1", []).filter((x) => x?.mine),
+  );
+  const events = [...mine, ...initialEvents];
+  const [favorites, setFavorites] = useList("favorites", [
+    "demo0",
+    "demo2",
+    "demo6",
+  ]);
+  const [tickets, setTickets] = useList("tickets", []);
+  const [section, page] = useState("Главная"),
+    [query, search] = useState(""),
+    [city, setCity] = useState("Москва"),
+    [category, choose] = useState(categories[0]),
+    [date, setDate] = useState(""),
+    [sort, order] = useState(""),
+    [detail, show] = useState(null);
+  const modal = useRef();
+  function navigate(name) {
+    page(name);
+    search("");
+    choose(categories[0]);
+    setDate("");
+    order("");
+    setCity(name === "Главная" ? "Москва" : "");
+    if (name === "Календарь")
+      document.querySelector(".calendar").scrollIntoView({ block: "center" });
+  }
+  const scoped = events.filter(
+    (x) =>
+      (section !== "Избранное" || favorites.includes(x.id)) &&
+      (section !== "Мои билеты" || tickets.includes(x.id)) &&
+      (section !== "Мои события" || x.mine) &&
+      (!city || city === x.city) &&
+      [x.title, x.organizer, x.place]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const matches = scoped.filter(
+    (x) => category === categories[0] || category === x.category,
+  );
+  const chronological = (a, b) =>
+    (a.date + a.time).localeCompare(b.date + b.time);
+  const filtered = matches
+    .filter((x) => !date || date === x.date)
+    .sort(
+      sort === "price"
+        ? (a, b) => a.price - b.price
+        : sort === "late"
+          ? (a, b) => chronological(b, a)
+          : chronological,
+    );
+  const home =
+    section === "Главная" &&
+    !date &&
+    !query &&
+    !sort &&
+    category === categories[0] &&
+    city === "Москва";
+  function toggle(list, set, id) {
+    set(list.includes(id) ? list.filter((v) => v !== id) : [...list, id]);
+  }
+  function card(x, mini = false) {
+    return (
+      <EventCard
+        key={x.id}
+        event={x}
+        mini={mini}
+        open={() => {
+          show(x);
+          modal.current.showModal();
+        }}
+        favorite={favorites.includes(x.id)}
+        onFavorite={() => toggle(favorites, setFavorites, x.id)}
+      />
+    );
+  }
+  function group(title, items) {
+    return (
+      <section className="group">
+        <h2>
+          {title}
+          {home && (
+            <button onClick={() => navigate("События")}>Все события ›</button>
+          )}
+        </h2>
+        <div className="events">{items.map((x) => card(x))}</div>
+        {!items.length && (
+          <p>
+            Событий пока нет.{" "}
+            <button onClick={() => navigate("События")}>
+              Показать все события
+            </button>
+          </p>
+        )}
+      </section>
+    );
+  }
+  const pinned = home
+    ? [...mine.filter((x) => x.city === city), ...initialEvents].slice(0, 4)
+    : filtered;
+  return (
+    <div className="app">
+      <Sidebar active={section} onChange={navigate} />
+      <main>
+        <header>
+          <SearchBar
+            query={query}
+            city={city}
+            cities={[...new Set(events.map((x) => x.city))]}
+            onQuery={search}
+            onCity={setCity}
+          />
+          <AddEventButton
+            onAdd={(x) => {
+              setMine([x, ...mine]);
+              navigate("Мои события");
+            }}
+          />
+          <button
+            className="bell"
+            aria-label="Уведомления"
+            onClick={() => navigate("Уведомления")}
+          >
+            <Icon name="bell" />
+            <sup>{Math.min(3, events.length)}</sup>
+          </button>
+          <button className="profile" onClick={() => navigate("Мои события")}>
+            <Profile />
+            <Icon name="chevron-down" />
+          </button>
+        </header>
+        <div className="content">
+          <div className="feed">
+            <div className="filters">
+              <CategoryTabs
+                active={category}
+                events={scoped}
+                onChange={choose}
+              />
+              <select
+                aria-label="Сортировка"
+                value={sort}
+                onChange={(e) => order(e.target.value)}
+              >
+                <option value="">По дате (сначала ближайшие)</option>
+                <option value="late">Сначала поздние</option>
+                <option value="price">Сначала дешевле</option>
+              </select>
+            </div>
+            {section === "Организаторы" && (
+              <section>
+                {[...new Set(events.map((x) => x.organizer))].map((o) => (
+                  <button key={o} onClick={() => search(o)}>
+                    {o}
+                  </button>
+                ))}
+              </section>
+            )}
+            {section === "Настройки" && (
+              <section>
+                <button onClick={() => setCity("")}>
+                  Показывать все города
+                </button>
+                <button onClick={() => navigate("Главная")}>
+                  Восстановить начальные фильтры
+                </button>
+              </section>
+            )}
+            {group(
+              date ? (
+                <button onClick={() => setDate("")}>{formatDay(date)} ×</button>
+              ) : home ? (
+                "Популярные события"
+              ) : section === "Главная" ? (
+                "Результаты поиска"
+              ) : (
+                section
+              ),
+              section === "Уведомления" ? filtered.slice(0, 3) : pinned,
+            )}
+            {home &&
+              group(
+                "События рядом с вами",
+                initialEvents.filter((x) => x.km),
+              )}
+          </div>
+          <aside className="rail">
+            <section>
+              <h2>Календарь событий</h2>
+              <Calendar
+                key={section === "Мои события" ? mine[0]?.id : "main"}
+                initialMonth={
+                  section === "Мои события" ? mine[0]?.date : undefined
+                }
+                selected={date}
+                onSelect={(v) => setDate(v === date ? "" : v)}
+                events={matches}
+              />
+            </section>
+            <section>
+              <h2>
+                Ближайшие события
+                <button onClick={() => navigate("События")}>Все ›</button>
+              </h2>
+              {(home ? pinned : filtered).slice(0, 3).map((x) => card(x, true))}
+            </section>
+          </aside>
+        </div>
+      </main>
+      <dialog ref={modal}>
+        {detail && (
+          <>
+            <div className="dialog-head">
+              <h2>{detail.title}</h2>
+              <button
+                aria-label="Закрыть"
+                onClick={() => modal.current.close()}
+              >
+                ×
+              </button>
+            </div>
+            <p>
+              {detail.date} · {detail.time}
+            </p>
+            <p>
+              {detail.city}, {detail.place}
+            </p>
+            <p>Организатор — {detail.organizer}</p>
+            <p>{money(detail.price)}</p>
+            <button
+              className="primary"
+              onClick={() => toggle(tickets, setTickets, detail.id)}
+            >
+              {tickets.includes(detail.id)
+                ? "Убрать из моих билетов"
+                : "Добавить в мои билеты"}
+            </button>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}
