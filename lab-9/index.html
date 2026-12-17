@@ -6,7 +6,6 @@
     <title>Bella Italia — панель управления</title>
     <link rel="stylesheet" href="css/style.css" />
     <script defer src="js/script.js"></script>
-    <style>.mobile-period,.mobile-nav{display:none}</style>
   </head>
   <body>
     <div class="app">
@@ -47,7 +46,7 @@
             <span class="stat-icon rating"><img src="assets/icons/star.svg" alt=""></span><small>Оценка гостей</small><strong>4.8</strong><em>★★★★★</em>
           </article>
         </section>
-        <nav class="mobile-nav" aria-label="Мобильная навигация"><a class="active" href="#dashboard"><img src="assets/icons/home.svg" alt=""><span>Главная</span></a><a href="#orders"><img src="assets/icons/clipboard.svg" alt=""><span>Заказы</span><i>12</i></a><a href="#menu"><img src="assets/icons/menu.svg" alt=""><span>Меню</span></a><button type="button" aria-label="Ещё разделы"><span>•••</span><small>Ещё</small></button></nav>
+        <nav class="mobile-nav" aria-label="Мобильная навигация"><a class="active" href="#dashboard" data-view="dashboard"><img src="assets/icons/home.svg" alt=""><span>Главная</span></a><a href="#orders" data-view="orders"><img src="assets/icons/clipboard.svg" alt=""><span>Заказы</span><i>12</i></a><a href="#menu" data-view="menu"><img src="assets/icons/menu.svg" alt=""><span>Меню</span></a><button type="button" aria-label="Ещё разделы"><span>•••</span><small>Ещё</small></button></nav>
         <section class="grid">
           <article class="card chart" id="revenue">
             <h2>
@@ -142,48 +141,61 @@
             <div class="booking-list"></div>
           </article>
         </section>
-        <section class="bottom">
-          <article class="card" id="new-dish">
-            <h2>Добавить блюдо в меню</h2>
-            <form id="dish-form">
-              <div class="dish-photo-controls"><img id="dish-preview" src="assets/dishes/margherita.jpg" alt="Предпросмотр фото блюда"><label class="photo-button">＋ Добавить фото<input id="dish-photo" type="file" accept="image/*"></label></div>
-              <label
-                >Название блюда *<input name="dish-name"
-                  value="Пицца Маргарита"
-                  required /></label
-              ><label
-                >Категория *<select>
-                  <option>Пицца</option><option>Паста</option><option>Салаты</option><option>Десерты</option>
-                </select></label
-              ><label
-                >Описание<textarea>
-Классическая пицца с томатным соусом, моцареллой и базиликом.</textarea></label
-              ><label>Цена *<input value="590" type="number" min="1" required /></label
-              ><button>Добавить</button>
-            </form>
-            <output id="dish-status" role="status"></output>
-          </article>
-          <article class="card" id="edit-order">
-            <h2>Редактирование заказа #1024</h2>
-            <label
-              >Статус заказа<select id="order-status">
-                <option>Готовится</option>
-                <option>Новый</option>
-                <option>Готов</option>
-                <option>Завершен</option>
-                <option>Отменен</option>
-              </select></label
-            >
-            <p><img class="order-photo" src="assets/dishes/carbonara.jpg" alt="" /> Паста Карбонара　620 ₽</p>
-            <p><img class="order-photo" src="assets/dishes/margherita.jpg" alt="" /> Пицца Маргарита　420 ₽</p>
-            <p id="order-summary" hidden></p>
-            <hr />
-            <div class="order-footer"><b>Сумма заказа</b><strong>1 780 ₽</strong><button id="cancel-order" type="button">Отменить заказ</button><button id="save-order" type="button">Сохранить</button></div><output id="status" role="status"></output>
-          </article>
-        </section>
       </main>
     </div>
     <dialog id="section-dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" type="button" aria-label="Закрыть">×</button></div><div id="dialog-content"></div></dialog>
+    <dialog id="new-dish" class="modal" aria-labelledby="dish-title">
+      <div class="dialog-head">
+        <h2 id="dish-title">Добавить блюдо в меню</h2>
+        <button type="button" data-close-editor aria-label="Закрыть">×</button>
+      </div>
+      <form id="dish-form" class="editor-form">
+        <div class="dish-photo-controls">
+          <img id="dish-preview" alt="Предпросмотр фото блюда" hidden>
+          <label class="photo-button">＋ Добавить фото<input id="dish-photo" type="file" accept="image/*"></label>
+        </div>
+        <div class="editor-fields">
+          <label>Название блюда *<input name="name" required autofocus></label>
+          <label>Категория *<select name="category" required>
+            <option value="">Выберите категорию</option>
+            <option>Пицца</option><option>Паста</option><option>Салаты</option>
+            <option>Десерты</option><option>Закуски</option>
+          </select></label>
+          <label class="full-field">Описание<textarea name="description" rows="3"></textarea></label>
+          <label>Цена, ₽ *<input name="price" type="number" min="0.01" step="0.01" required></label>
+          <label>Статус<select name="status"><option>В меню</option><option>Скрыто</option></select></label>
+          <label class="full-field">Метки<input name="tags" placeholder="Например, Хит, Популярное"></label>
+        </div>
+        <output id="dish-status" role="status"></output>
+        <div class="editor-actions">
+          <button type="button" class="editor-button secondary" data-close-editor>Отмена</button>
+          <button id="submit-dish" type="submit" class="editor-button">Добавить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="edit-order" class="modal" aria-labelledby="order-title">
+      <div class="dialog-head">
+        <h2 id="order-title">Редактирование заказа</h2>
+        <button type="button" data-close-editor aria-label="Закрыть">×</button>
+      </div>
+      <form id="order-form" class="editor-form">
+        <div class="editor-fields">
+          <label class="full-field">Статус заказа<select id="order-status" autofocus>
+            <option>Новый</option><option>Готовится</option><option>Готов</option>
+            <option>Завершен</option><option>Отменен</option>
+          </select></label>
+          <label>Гость<input id="order-guest" readonly></label>
+          <label>Время<input id="order-time" readonly></label>
+        </div>
+        <h3>Состав заказа</h3>
+        <ul id="order-items" class="order-items"></ul>
+        <div class="order-total"><b>Сумма заказа</b><strong id="order-total"></strong></div>
+        <div class="editor-actions">
+          <button id="cancel-order" type="button" class="editor-button danger">Отменить заказ</button>
+          <button type="submit" class="editor-button">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
     <div id="header-popover" class="header-popover" hidden></div>
   </body>
 </html>

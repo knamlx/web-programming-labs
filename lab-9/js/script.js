@@ -4,7 +4,8 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const dialog = $("#section-dialog");
 const content = $("#dialog-content");
 const popover = $("#header-popover");
-const statusMessage = $("#status");
+const dishDialog = $("#new-dish");
+const orderDialog = $("#edit-order");
 const dishMessage = $("#dish-status");
 const period = $(".period-control select");
 const chartMetric = $(".chart select");
@@ -14,16 +15,26 @@ const dishPhoto = $("#dish-photo");
 const dishPreview = $("#dish-preview");
 const money = (n) => `${n.toLocaleString("ru-RU")} ₽`;
 const dishes = [
-  { name: "Пицца Маргарита", price: 24960, photo: "margherita.jpg", category: "Пицца" },
-  { name: "Паста Карбонара", price: 23040, photo: "carbonara.jpg", category: "Паста" },
-  { name: "Салат Цезарь", price: 17000, photo: "caesar.jpg", category: "Салаты" },
-  { name: "Тирамису", price: 10220, photo: "tiramisu.jpg", category: "Десерты" },
-  { name: "Брускетта с томатами", price: 8840, photo: "bruschetta.jpg", category: "Закуски" },
+  { name: "Пицца Маргарита", price: 590, sales: 24960, photo: "margherita.jpg", category: "Пицца" },
+  { name: "Паста Карбонара", price: 620, sales: 23040, photo: "carbonara.jpg", category: "Паста" },
+  { name: "Салат Цезарь", price: 490, sales: 17000, photo: "caesar.jpg", category: "Салаты" },
+  { name: "Тирамису", price: 420, sales: 10220, photo: "tiramisu.jpg", category: "Десерты" },
+  { name: "Брускетта с томатами", price: 340, sales: 8840, photo: "bruschetta.jpg", category: "Закуски" },
 ];
+const orderItems = {
+  "#1025": [[0, 590], [1, 620], [2, 1240]],
+  "#1024": [[1, 620], [0, 1160]],
+  "#1023": [[0, 590], [1, 620], [2, 970], [3, 940]],
+  "#1022": [[0, 1180], [1, 1240], [2, 980], [3, 840], [4, 410]],
+};
 const orders = $$(".orders tbody tr").map((row) => ({
   id: row.cells[0].textContent.trim(), time: row.cells[1].textContent.trim(),
   guest: row.cells[2].textContent.trim(), count: row.cells[3].textContent.trim(),
   sum: row.cells[4].textContent.trim(), state: $("mark", row).textContent.trim(),
+  items: orderItems[row.cells[0].textContent.trim()].map(([index, price]) => {
+    const { name, photo } = dishes[index];
+    return { name, photo, price };
+  }),
 }));
 const bookings = [
   { time: "19:00", guest: "Иван Петров", seats: 2, state: "Подтверждено" },
@@ -36,7 +47,8 @@ const weeks = [
 ];
 const badgeClass = { "Новый":"new", "Готовится":"cooking", "Готов":"ready", "Завершен":"done", "Отменен":"cancelled" };
 let filter = "Все";
-let selectedOrder = "#1024";
+let selectedOrder;
+let selectedDish;
 let view = "dashboard";
 let dishPhotoUrl = "";
 let unreadCount = 5;
@@ -46,13 +58,65 @@ function line(title, detail) {
   const span = document.createElement("span"); span.textContent = detail;
   row.append(strong, span); return row;
 }
+function photoSource(photo) {
+  return photo.startsWith("blob:") ? photo : `assets/dishes/${photo}`;
+}
 function renderDishes() {
-  $(".dishes").replaceChildren(...dishes.map((dish) => {
+  $(".dishes").replaceChildren(...dishes.filter((dish) => dish.sales && dish.status !== "Скрыто").map((dish) => {
     const li = document.createElement("li"), img = document.createElement("img"), label = document.createElement("span"), amount = document.createElement("b");
-    img.src = dish.photo.startsWith("blob:") ? dish.photo : `assets/dishes/${dish.photo}`; img.alt = "";
-    label.textContent = dish.name; amount.textContent = money(dish.price);
-    li.append(img, label, amount); return li;
+    img.src = photoSource(dish.photo);
+    img.alt = "";
+    label.textContent = dish.name;
+    amount.textContent = money(dish.sales);
+    li.append(img, label, amount);
+    return li;
   }));
+}
+function editButton(text, dataKey, value, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "editor-button secondary";
+  button.textContent = text;
+  button.dataset[dataKey] = value;
+  if (label) button.setAttribute("aria-label", label);
+  return button;
+}
+function openDish(dish) {
+  selectedDish = dish;
+  dishForm.reset();
+  dishMessage.textContent = "";
+  $("#dish-title").textContent = dish ? "Редактирование блюда" : "Добавить блюдо в меню";
+  $("#submit-dish").textContent = dish ? "Сохранить" : "Добавить";
+  if (dish) {
+    for (const key of ["name", "category", "price", "description", "status", "tags"]) {
+      dishForm.elements.namedItem(key).value = dish[key] ?? (key === "status" ? "В меню" : "");
+    }
+    if (dish.photo) dishPreview.src = photoSource(dish.photo);
+  }
+  dishPreview.hidden = !dish?.photo;
+  dishDialog.showModal();
+}
+function openOrder(order) {
+  selectedOrder = order;
+  $("#order-title").textContent = `Редактирование заказа ${order.id}`;
+  $("#order-guest").value = order.guest;
+  $("#order-time").value = order.time;
+  orderStatus.value = order.state;
+  $("#cancel-order").disabled = order.state === "Отменен";
+  $("#order-total").textContent = order.sum;
+  $("#order-items").replaceChildren(...order.items.map((item) => {
+    const row = document.createElement("li");
+    const photo = document.createElement("img");
+    photo.src = photoSource(item.photo);
+    photo.alt = "";
+    const name = document.createElement("span");
+    name.textContent = item.name;
+    const price = document.createElement("strong");
+    price.textContent = money(item.price);
+    row.append(photo, name, price);
+    return row;
+  }));
+  orderDialog.showModal();
 }
 function renderOrders() {
   const body = $(".orders tbody");
@@ -94,13 +158,24 @@ function renderPeriod() {
 function openView(name) {
   popover.hidden = true;
   view = name;
-  $$(".side nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === name));
+  $$(".side nav a, .mobile-nav [data-view]").forEach((a) => a.classList.toggle("active", a.dataset.view === name));
   if (name === "dashboard") { if (dialog.open) dialog.close(); return; }
   const titles = {orders:"Заказы",menu:"Меню",bookings:"Бронирования",clients:"Клиенты",finance:"Финансы",analytics:"Аналитика",reviews:"Отзывы",settings:"Настройки"};
   $("#dialog-title").textContent = titles[name] || "Раздел";
   const rows = [];
-  if (name === "orders") orders.forEach((o) => rows.push(line(`${o.id} · ${o.guest}`, `${o.time} · ${o.sum} · ${o.state}`)));
-  if (name === "menu") dishes.forEach((d) => rows.push(line(d.name, `${d.category} · ${money(d.price)}`)));
+  if (name === "orders") orders.forEach((order) => {
+    const row = line(`${order.id} · ${order.guest}`, `${order.time} · ${order.sum} · ${order.state}`);
+    row.append(editButton("Открыть", "order", order.id, `Открыть заказ ${order.id}`));
+    rows.push(row);
+  });
+  if (name === "menu") {
+    rows.push(editButton("Добавить блюдо", "dish", "new"));
+    dishes.forEach((dish, index) => {
+      const row = line(dish.name, [dish.category, money(dish.price), dish.status || "В меню", dish.tags].filter(Boolean).join(" · "));
+      row.append(editButton("Изменить", "dish", index, `Редактировать блюдо «${dish.name}»`));
+      rows.push(row);
+    });
+  }
   if (name === "bookings") bookings.forEach((b) => rows.push(line(`${b.time} · ${b.guest}`, `Столик на ${b.seats} персоны · ${b.state}`)));
   if (name === "clients") [...new Set(orders.map((o) => o.guest))].forEach((guest) => rows.push(line(guest, `${orders.filter((o) => o.guest === guest).length} заказ`)));
   if (name === "finance") rows.push(line("Выручка", $(".stats article:nth-child(1) strong").textContent), line("Средний чек", $(".stats article:nth-child(3) strong").textContent));
@@ -126,18 +201,19 @@ function togglePopover(kind) {
 document.addEventListener("click", (event) => {
   const link = event.target.closest("[data-view]");
   if (link) { event.preventDefault(); openView(link.dataset.view); return; }
-  const action = event.target.closest(".row-action");
+  const action = event.target.closest("[data-order]");
   if (action) {
-    selectedOrder = action.dataset.order;
-    const order = orders.find((o) => o.id === selectedOrder);
-    $("#edit-order h2").textContent = `Редактирование заказа ${order.id}`;
-    orderStatus.value = order.state;
-    $(".order-footer strong").textContent = order.sum;
-    $$("#edit-order p:not(#order-summary)").forEach((item) => item.hidden = order.id !== "#1024");
-    const summary = $("#order-summary");
-    summary.hidden = order.id === "#1024";
-    summary.textContent = `${order.guest} · ${order.count} · ${order.time}`;
-    $("#edit-order").scrollIntoView({behavior:"smooth",block:"center"});
+    openOrder(orders.find((order) => order.id === action.dataset.order));
+    return;
+  }
+  const dishButton = event.target.closest("[data-dish]");
+  if (dishButton) {
+    openDish(dishes[dishButton.dataset.dish]);
+    return;
+  }
+  const closeEditor = event.target.closest("[data-close-editor]");
+  if (closeEditor) {
+    closeEditor.closest("dialog").close();
     return;
   }
   const bookingButton = event.target.closest(".booking-toggle");
@@ -160,7 +236,7 @@ document.addEventListener("click", (event) => {
 $(".notification").addEventListener("click", () => togglePopover("notifications"));
 $(".profile").addEventListener("click", () => togglePopover("profile"));
 $("#dialog-close").addEventListener("click", () => dialog.close());
-dialog.addEventListener("close", () => { view = "dashboard"; $$(".side nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === "dashboard")); });
+dialog.addEventListener("close", () => { view = "dashboard"; $$(".side nav a, .mobile-nav [data-view]").forEach((a) => a.classList.toggle("active", a.dataset.view === "dashboard")); });
 period.addEventListener("change", renderPeriod);
 chartMetric.addEventListener("change", renderChart);
 $(".tabs").addEventListener("click", (event) => {
@@ -172,33 +248,70 @@ $(".tabs").addEventListener("click", (event) => {
 });
 dishForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = $("input[name=dish-name]",dishForm).value.trim(), price = Number($("input[type=number]",dishForm).value);
-  if (!name || !Number.isFinite(price) || price <= 0) { dishMessage.textContent = "Укажите название и цену больше нуля."; dishMessage.classList.add("error"); return; }
-  if (dishes.some((d) => d.name.toLowerCase() === name.toLowerCase())) { dishMessage.textContent = "Такое блюдо уже есть в меню."; dishMessage.classList.add("error"); return; }
-  dishes.push({name,price,photo:dishPhotoUrl || "margherita.jpg",category:$("select",dishForm).value});
-  renderDishes(); dishMessage.textContent = `Блюдо «${name}» добавлено в меню.`; dishMessage.classList.remove("error"); dishForm.reset();
-  dishPhotoUrl = ""; dishPreview.src = "assets/dishes/margherita.jpg";
-  if (view === "menu") openView("menu");
+  const data = new FormData(dishForm);
+  const name = data.get("name").trim();
+  if (!name) {
+    dishMessage.textContent = "Укажите название блюда.";
+    return;
+  }
+  if (dishes.some((dish) => dish !== selectedDish && dish.name.toLowerCase() === name.toLowerCase())) {
+    dishMessage.textContent = "Такое блюдо уже есть в меню.";
+    return;
+  }
+
+  const previousPhoto = selectedDish?.photo;
+  const dish = {
+    name,
+    price: Number(data.get("price")),
+    category: data.get("category"),
+    description: data.get("description").trim(),
+    status: data.get("status"),
+    tags: data.get("tags").trim(),
+    photo: dishPhotoUrl || previousPhoto || "",
+  };
+  if (selectedDish) {
+    Object.assign(selectedDish, dish);
+  } else {
+    selectedDish = dish;
+    dishes.push(dish);
+  }
+  if (dishPhotoUrl && previousPhoto?.startsWith("blob:")) URL.revokeObjectURL(previousPhoto);
+  dishPhotoUrl = "";
+  dishDialog.close();
+  renderDishes();
+  openView("menu");
+  $(`[data-dish="${dishes.indexOf(selectedDish)}"]`, content).focus();
 });
 dishPhoto.addEventListener("change", () => {
-  const file = dishPhoto.files?.[0];
+  const file = dishPhoto.files[0];
   if (!file) return;
-  if (!file.type.startsWith("image/")) { dishMessage.textContent = "Выберите файл изображения."; dishMessage.classList.add("error"); dishPhoto.value = ""; return; }
+  if (!file.type.startsWith("image/")) {
+    dishMessage.textContent = "Выберите файл изображения.";
+    dishPhoto.value = "";
+    return;
+  }
+  if (dishPhotoUrl) URL.revokeObjectURL(dishPhotoUrl);
   dishPhotoUrl = URL.createObjectURL(file);
   dishPreview.src = dishPhotoUrl;
-  dishMessage.textContent = "Фото выбрано.";
-  dishMessage.classList.remove("error");
+  dishPreview.hidden = false;
+  dishMessage.textContent = "";
 });
-$("#save-order").addEventListener("click", () => {
-  const order = orders.find((o) => o.id === selectedOrder);
-  if (!order) { statusMessage.textContent = "Заказ не найден."; statusMessage.classList.add("error"); return; }
-  order.state = orderStatus.value; renderOrders();
-  statusMessage.textContent = `Заказ ${order.id} сохранён: ${order.state}.`; statusMessage.classList.remove("error");
+dishDialog.addEventListener("close", () => {
+  if (dishPhotoUrl) URL.revokeObjectURL(dishPhotoUrl);
+  dishPhotoUrl = "";
+  dishPreview.removeAttribute("src");
 });
-$("#cancel-order").addEventListener("click", () => {
-  const order = orders.find((o) => o.id === selectedOrder);
-  if (!order) { statusMessage.textContent = "Заказ не найден."; statusMessage.classList.add("error"); return; }
-  order.state = "Отменен"; orderStatus.value = "Отменен"; renderOrders();
-  statusMessage.textContent = `Заказ ${order.id} отменён.`; statusMessage.classList.remove("error");
+function saveOrder(state) {
+  selectedOrder.state = state;
+  orderDialog.close();
+  renderOrders();
+  if (view === "orders") openView("orders");
+  const trigger = $(`[data-order="${selectedOrder.id}"]`, dialog.open ? content : $(".orders"));
+  (trigger || $(".tabs .on")).focus();
+}
+$("#order-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveOrder(orderStatus.value);
 });
+$("#cancel-order").addEventListener("click", () => saveOrder("Отменен"));
 renderDishes(); renderOrders(); renderBookings(); renderPeriod();
