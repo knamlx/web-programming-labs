@@ -1,5 +1,9 @@
 import { Icon } from "./Sidebar";
-import { photoStyle, money, colors, kind } from "../data";
+import { photoStyle, money, kind } from "../data";
+const badgeColors = [
+  "#8992ac", "#932bff", "#2266d7", "#eb7700",
+  "#932bff", "#e64444", "#ef45a1", "#e64444",
+];
 export const formatDay = (date) =>
   new Date(date + "T12:00")
     .toLocaleDateString("ru", { day: "numeric", month: "short" })
@@ -46,8 +50,8 @@ export default function EventCard({
       <div className="photo" style={photoStyle(x)}>
         {heart}
         <span>
-          {day}
-          <small>{month}</small>
+          {day.padStart(2, "0")}
+          <small>{month.slice(0, 3)}</small>
         </span>
       </div>
       <div className="info">
@@ -55,7 +59,7 @@ export default function EventCard({
         <small>
           {x.place} • {x.km ? x.km + " км от вас" : x.city}
         </small>
-        <em style={{ "--tone": colors[kind(x)] }}>{x.label || x.category}</em>
+        <em style={{ "--tone": badgeColors[kind(x)] }}>{x.label || x.category}</em>
         <footer>
           <b>{money(x.price)}</b>
           <button className="primary" onClick={open}>

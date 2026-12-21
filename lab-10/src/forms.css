@@ -134,7 +134,8 @@ dialog form {
 }
 .days button:hover,
 .days button.today {
-  background: #f2f4f7;
+  background: var(--action);
+  color: white;
 }
 .days button.outside {
   color: #777777;

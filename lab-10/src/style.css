@@ -97,11 +97,9 @@ footer,
   padding: 0.55em;
   display: flex;
 }
-.brand .icon:last-child {
-  position: absolute;
-  width: 0.75em;
-  left: 0.9em;
-  top: 0.7em;
+ .brand .icon {
+  width: 1.45em;
+  height: 1.45em;
 }
 small {
   display: block;
@@ -152,7 +150,7 @@ nav .icon {
   height: 3em;
   flex: none;
   border-radius: 50%;
-  background: url("/images/atlas.jpg") 88.25% 2.8% / 3340% 2226%;
+  background: url("/images/avatar.svg") center / cover no-repeat;
 }
 header,
 .rail > section,
@@ -193,6 +191,8 @@ header > .primary {
   height: 3.15em;
 }
 .bell {
+  display: grid;
+  place-items: center;
   position: relative;
   margin: 0 1.5em 0 3em;
 }
@@ -203,7 +203,10 @@ header > .primary {
   background: #fa3646;
   color: white;
   border-radius: 50%;
-  padding: 0.2em 0.5em;
+  width: 1.55em;
+  height: 1.55em;
+  display: grid;
+  place-items: center;
 }
 .content {
   display: grid;
@@ -296,7 +299,8 @@ h2 button {
   bottom: 0;
   left: 3cqw;
   width: 22cqw;
-  height: 17cqw;
+  height: 18cqw;
+  align-content: center;
   border-radius: 0.45em 0.45em 0 0;
   font-size: 7.6cqw;
   font-weight: bold;
@@ -607,3 +611,36 @@ dialog select,
 .calendar-head .icon{width:.8em;height:.8em;vertical-align:middle}
 .days .today:hover,.days .selected:hover{background:#5620ed}
 
+
+/* Афиша и правая колонка в широком макете EventHub. */
+@media (min-width: 1151px) {
+  header {padding-block: .35em}
+  .content {margin-top: .84em}
+  .feed .group {padding: .44em .56em}
+  .events {gap: .68em}
+  .info {padding: .62em .73em}
+  .info strong {font-size: .98em; letter-spacing: -.025em}
+  .group + .group .info strong {font-size:.928em;letter-spacing:-.035em}
+  .group + .group {margin-top: .82em}
+  .rail > section {padding-block: .58em}
+  .rail .mini {padding-block: .36em}
+  .rail .legend {margin-top: .48em; padding-top: .52em}
+  .rail > section + section {margin-top: .9em}
+  .rail .calendar-week {margin-block: .8em .5em}
+  .days button {height: 2.32em}
+}
+.rail .days button:is(.today,.selected) {background:var(--action);color:white}
+.info strong {white-space:normal;overflow-wrap:anywhere}
+.info {display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}
+.info small {max-width:100%}
+.info footer {width:100%;margin-top:auto;padding-top:.85em}
+.card {display:flex;flex-direction:column;min-width:0}
+.feed > section:not(.group) button {padding:.6em .85em;margin:.25em;border-radius:.5em;background:#edf3ff}
+.feed > section:not(.group) button:hover {background:#e3dcff}
+
+.calendar-head button, .brand b {display:grid;place-items:center}
+.calendar-head .icon, .heart .icon, .bell .icon {display:block}
+.photo .heart .icon {width:68%;height:68%}
+.mini .heart {width:1.8em;height:1.8em}
+.mini i:first-child:not(.icon) {flex-shrink:0}
+.mini span {min-width:0}

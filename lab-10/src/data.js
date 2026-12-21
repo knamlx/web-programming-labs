@@ -127,30 +127,26 @@ export const initialEvents = rows.map(
     photo: i,
   }),
 );
-const coords = [
-  [147, 96, 105, 56],
-  [260, 96, 106, 56],
-  [374, 96, 105, 56],
-  [486, 96, 103, 56],
-  [147, 246, 106, 47],
-  [261, 246, 105, 47],
-  [374, 246, 105, 47],
-  [487, 246, 102, 47],
+// Фокус кадра задаётся отдельно для афиши и квадратной миниатюры.
+const photos = [
+  ["concert", "50% 55%"],
+  ["event-2", "50% 50%"],
+  ["event-3", "50% 77%"],
+  ["event-4", "50% 69%"],
+  ["marathon", "50% 54%"],
+  ["networking", "50% 45%"],
+  ["standup", "50% 61%", "50% 58%"],
+  ["festival", "50% 20%"],
 ];
-// Границы фотографий на листе 768 × 512 (масштаб 1:2).
+
 export function photoStyle(event, thumb = false) {
-  let [x, y, w, h] =
-    coords[event.photo ?? [0, 0, 1, 2, 3, 4][kind(event)] ?? 0];
-  if (thumb) {
-    x += 30;
-    w = 42;
-    h = 42;
-  }
+  const index = event.photo ?? [0, 0, 1, 2, 3, 4, 6, 7][kind(event)];
+  const [name, position, square = position] = photos[index] ?? photos[0];
   return {
-    backgroundImage: "url(" + import.meta.env.BASE_URL + "images/atlas.jpg)",
-    backgroundSize: 76800 / w + "% " + 51200 / h + "%",
-    backgroundPosition:
-      (100 * x) / (768 - w) + "% " + (100 * y) / (512 - h) + "%",
+    backgroundImage: `url("${import.meta.env.BASE_URL}images/${name}.jpg")`,
+    backgroundSize: "cover",
+    backgroundPosition: thumb ? square : position,
+    backgroundRepeat: "no-repeat",
   };
 }
 

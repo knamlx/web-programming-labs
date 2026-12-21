@@ -22,8 +22,8 @@ export function Profile() {
 }
 const items = {
   Главная: "home",
-  События: "calendar",
-  "Мои билеты": "credit-card",
+  События: "events",
+  "Мои билеты": "ticket",
   Избранное: "headphones",
   Календарь: "calendar",
   Категории: "tag",
@@ -36,8 +36,7 @@ export default function Sidebar({ active, onChange }) {
     <aside className="sidebar">
       <div className="brand">
         <b>
-          <Icon name="calendar" />
-          <Icon name="star" />
+          <Icon name="eventhub" />
         </b>
         <span>
           EventHub<small>Твои события рядом</small>

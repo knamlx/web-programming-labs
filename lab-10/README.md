@@ -43,4 +43,15 @@ DateField в форме использует тот же Calendar, что и а�
 
 ## Изображения и иконки
 
-Фотографии и аватар отображаются из областей `public/images/atlas.jpg` — иллюстрации со страницы 68 практикума. Набор SVG — Feather Icons из работы 9, дополненный значками из feather-icons 4.29.2. Лицензия в `public/icons/LICENSE`.
+Аватар профиля — собственная векторная иллюстрация вымышленного персонажа в `public/images/avatar.svg`. Значки EventHub, событий и билетов нарисованы в SVG. Остальные значки — Feather Icons, лицензия в `public/icons/LICENSE`.
+
+Карточки и миниатюры используют отдельные фотографии. Положение кадра задаёт функция `photoStyle` в `src/data.js`. Источники фотографий ([лицензия Unsplash](https://unsplash.com/license)):
+
+- [Концерт](https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3)
+- [Конференция](https://unsplash.com/photos/speaker-presenting-on-stage-to-an-audience-AsxOJcsaR4g)
+- [Выставка](https://unsplash.com/photos/people-browse-art-exhibits-in-a-large-well-lit-gallery-Qdzt6baIg_o)
+- [Мастер-класс](https://unsplash.com/photos/people-preparing-food-in-a-kitchen-rX8aCCd14ws)
+- [Забег](https://images.unsplash.com/photo-1452626038306-9aae5e071dd3)
+- [Нетворкинг](https://unsplash.com/photos/a-group-of-people-standing-in-a-room-yTsy3PYFPtc)
+- [Stand Up](https://unsplash.com/photos/a-microphone-with-a-red-curtain-behind-it-pg_bgl0qk9o)
+- [Гастрономический фестиваль](https://unsplash.com/photos/man-serving-food-at-an-outdoor-market-stall-zU92oCQ1AqQ)

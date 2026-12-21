@@ -44,6 +44,14 @@ export default function App() {
     [sort, order] = useState(""),
     [detail, show] = useState(null);
   const modal = useRef();
+  const calendarPanel = useRef(null);
+  const results = useRef(null);
+  function selectDay(value) {
+    setDate(value === date ? "" : value);
+    if (window.matchMedia("(max-width: 720px)").matches) {
+      requestAnimationFrame(() => results.current?.scrollIntoView({ block: "start" }));
+    }
+  }
   function navigate(name) {
     page(name);
     search("");
@@ -52,7 +60,7 @@ export default function App() {
     order("");
     setCity(name === "Главная" ? "Москва" : "");
     if (name === "Календарь")
-      document.querySelector(".calendar").scrollIntoView({ block: "center" });
+      requestAnimationFrame(() => calendarPanel.current?.scrollIntoView({ block: "center" }));
   }
   const scoped = events.filter(
     (x) =>
@@ -160,11 +168,11 @@ export default function App() {
           </button>
         </header>
         <div className="content">
-          <div className="feed">
+          <div className="feed" ref={results}>
             <div className="filters">
               <CategoryTabs
                 active={category}
-                events={scoped}
+                events={date ? scoped.filter(x => x.date === date) : scoped}
                 onChange={choose}
               />
               <select
@@ -215,7 +223,7 @@ export default function App() {
               )}
           </div>
           <aside className="rail">
-            <section>
+            <section ref={calendarPanel}>
               <h2>Календарь событий</h2>
               <Calendar
                 key={section === "Мои события" ? mine[0]?.id : "main"}
@@ -223,7 +231,7 @@ export default function App() {
                   section === "Мои события" ? mine[0]?.date : undefined
                 }
                 selected={date}
-                onSelect={(v) => setDate(v === date ? "" : v)}
+                onSelect={selectDay}
                 events={matches}
               />
             </section>
