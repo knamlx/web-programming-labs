@@ -10,11 +10,11 @@
   <body>
     <div class="app">
       <aside class="side">
-        <div class="logo"><span class="brand-icon"><img src="assets/icons/coffee.svg" alt=""></span> <b>Bella Italia</b><small>Ресторан</small></div>
+        <div class="logo"><span class="brand-icon"><img src="assets/icons/chef.svg" alt=""></span> <b>Bella Italia</b><small>Ресторан</small></div>
         <nav aria-label="Разделы">
           <a class="active" href="#dashboard" data-view="dashboard"><img src="assets/icons/home.svg" alt="">Панель управления <i>2</i></a>
-          <a href="#orders" data-view="orders"><img src="assets/icons/clipboard.svg" alt="">Заказы <i>12</i></a>
-          <a href="#menu" data-view="menu"><img src="assets/icons/menu.svg" alt="">Меню</a>
+          <a href="#orders" data-view="orders"><img src="assets/icons/shopping-cart.svg" alt="">Заказы <i>12</i></a>
+          <a href="#menu" data-view="menu"><img src="assets/icons/book-open.svg" alt="">Меню</a>
           <a href="#bookings" data-view="bookings"><img src="assets/icons/calendar.svg" alt="">Бронирования</a>
           <a href="#clients" data-view="clients"><img src="assets/icons/users.svg" alt="">Клиенты</a>
           <a href="#finance" data-view="finance"><img src="assets/icons/dollar-sign.svg" alt="">Финансы</a>
@@ -27,11 +27,11 @@
         <header>
           <div>
             <b>Панель управления</b>
-            <h1>Управление рестораном и заказами</h1>
+            <h1>Анализируйте продажи, управляйте меню и заказами</h1>
           </div>
-          <div class="user"><label class="period-control"><img src="assets/icons/calendar.svg" alt=""><select aria-label="Период"><option>13 — 19 октября 2026</option><option>6 — 12 октября 2026</option></select></label><button class="notification" type="button" aria-label="Уведомления: 5 новых" aria-expanded="false"><img src="assets/icons/bell.svg" alt=""><i class="notification-count">5</i></button><button class="profile" type="button" aria-label="Профиль Ивана Петрова" aria-expanded="false"><span class="avatar">ИП</span><span>Иван Петров</span><img src="assets/icons/chevron-down.svg" alt=""></button></div>
+          <div class="user"><label class="period-control"><img src="assets/icons/calendar.svg" alt=""><select aria-label="Период"><option>13 — 19 октября 2026</option><option>6 — 12 октября 2026</option></select></label><button class="notification" type="button" aria-label="Уведомления: 5 новых" aria-expanded="false"><img src="assets/icons/bell.svg" alt=""><i class="notification-count">5</i></button><button class="profile" type="button" aria-label="Профиль Ивана Петрова" aria-expanded="false"><img class="avatar" src="assets/icons/initials.svg" alt=""><span>Иван Петров<small>Управляющий</small></span><img src="assets/icons/chevron-down.svg" alt=""></button></div>
         </header>
-        <div class="mobile-period"><img src="assets/icons/calendar.svg" alt=""><span>13 — 19 октября</span><img src="assets/icons/chevron-down.svg" alt=""></div>        <section class="stats">
+        <div class="mobile-period"><img src="assets/icons/calendar.svg" alt=""><select aria-label="Период на телефоне"></select></div>        <section class="stats">
           <article>
             <span class="stat-icon income"><img src="assets/icons/shopping-bag.svg" alt=""></span><small>Выручка</small><strong>245 680 ₽</strong
             ><em>↑ 12% к прошлой неделе</em>
@@ -43,10 +43,10 @@
             <span class="stat-icon check"><img src="assets/icons/users.svg" alt=""></span><small>Средний чек</small><strong>1 920 ₽</strong><em>↑ 6%</em>
           </article>
           <article>
-            <span class="stat-icon rating"><img src="assets/icons/star.svg" alt=""></span><small>Оценка гостей</small><strong>4.8</strong><em>★★★★★</em>
+            <span class="stat-icon rating"><img src="assets/icons/star.svg" alt=""></span><small>Оценка гостей</small><strong>4.8</strong><em>★★★★★ <small>на основе отзывов</small></em>
           </article>
         </section>
-        <nav class="mobile-nav" aria-label="Мобильная навигация"><a class="active" href="#dashboard" data-view="dashboard"><img src="assets/icons/home.svg" alt=""><span>Главная</span></a><a href="#orders" data-view="orders"><img src="assets/icons/clipboard.svg" alt=""><span>Заказы</span><i>12</i></a><a href="#menu" data-view="menu"><img src="assets/icons/menu.svg" alt=""><span>Меню</span></a><button type="button" aria-label="Ещё разделы"><span>•••</span><small>Ещё</small></button></nav>
+        <nav class="mobile-nav" aria-label="Мобильная навигация"><a class="active" href="#dashboard" data-view="dashboard"><img src="assets/icons/home.svg" alt=""><span>Главная</span></a><a href="#orders" data-view="orders"><img src="assets/icons/shopping-cart.svg" alt=""><span>Заказы</span><i>12</i></a><a href="#menu" data-view="menu"><img src="assets/icons/book-open.svg" alt=""><span>Меню</span></a><button type="button" aria-label="Ещё разделы"><span>•••</span><small>Ещё</small></button></nav>
         <section class="grid">
           <article class="card chart" id="revenue">
             <h2>
@@ -56,7 +56,7 @@
                 <option>Заказы</option>
               </select>
             </h2>
-            <svg viewBox="0 0 700 180" preserveAspectRatio="none" role="img" aria-label="Выручка за неделю выросла с 10 до 35 тысяч рублей">
+            <div class="scale" aria-hidden="true"></div><svg viewBox="0 0 700 180" preserveAspectRatio="none" role="img" aria-label="Выручка за неделю выросла с 10 до 35 тысяч рублей">
               <path
                 class="fill"
                 d="M0 150L100 110L200 110L300 80L400 95L500 70L600 85L700 40V180H0Z"
@@ -67,25 +67,25 @@
               />
               <g class="chart-dots"><circle cx="0" cy="150" r="3"/><circle cx="100" cy="110" r="3"/><circle cx="200" cy="110" r="3"/><circle cx="300" cy="80" r="3"/><circle cx="400" cy="95" r="3"/><circle cx="500" cy="70" r="3"/><circle cx="600" cy="85" r="3"/><circle cx="700" cy="40" r="3"/></g>
             </svg>
-            <div class="days">
+            <div class="chart-tip" hidden></div><div class="days">
               <span>13 окт</span><span>14 окт</span><span>15 окт</span><span>16 окт</span><span>17 окт</span><span>18 окт</span><span>19 окт</span>
             </div>
           </article>
           <article class="card" id="popular">
             <h2>Популярные блюда <a href="#menu" data-view="menu">Все блюда →</a></h2>
             <ol class="dishes">
-              <li><img src="assets/dishes/margherita.jpg" alt="" />Пицца Маргарита <b>24 960 ₽</b></li>
+              <li><img src="assets/dishes/pizza.jpg" alt="" />Пицца Маргарита <b>24 960 ₽</b></li>
               <li><img src="assets/dishes/carbonara.jpg" alt="" />Паста Карбонара <b>23 040 ₽</b></li>
-              <li><img src="assets/dishes/caesar.jpg" alt="" />Салат Цезарь <b>17 000 ₽</b></li>
-              <li><img src="assets/dishes/tiramisu.jpg" alt="" />Тирамису <b>10 220 ₽</b></li>
-              <li><img src="assets/dishes/bruschetta.jpg" alt="" />Брускетта с томатами <b>8 840 ₽</b></li>
+              <li><img src="assets/dishes/salad.jpg" alt="" />Салат Цезарь <b>17 000 ₽</b></li>
+              <li><img src="assets/dishes/dessert.jpg" alt="" />Тирамису <b>10 220 ₽</b></li>
+              <li><img src="assets/dishes/toast.jpg" alt="" />Брускетта с томатами <b>8 840 ₽</b></li>
             </ol>
           </article>
           <article class="card orders" id="orders">
-            <h2>Последние заказы <a href="#orders" data-view="orders">Все заказы →</a></h2>
+            <h2>Последние заказы <a href="#orders" data-view="orders">Перейти ко всем заказам →</a></h2>
             <div class="tabs">
               <button class="on">Все заказы (128)</button
-              ><button>Новые (5)</button><button>Готовятся (6)</button
+              ><button>Новые (5)</button><button>Готовятся (8)</button
               ><button>Готовы (3)</button><button>Завершенные (109)</button>
             </div>
             <table>
@@ -133,6 +133,7 @@
                   <td>4 650 ₽</td>
                   <td><mark class="done">Завершен</mark></td><td>···</td>
                 </tr>
+              <tr><td>#1021</td><td>18:30</td><td>Дмитрий Орлов</td><td>2 блюда</td><td>1 240 ₽</td><td><mark>Завершен</mark></td><td></td></tr>
               </tbody>
             </table>
           </article>
@@ -152,7 +153,7 @@
       <form id="dish-form" class="editor-form">
         <div class="dish-photo-controls">
           <img id="dish-preview" alt="Предпросмотр фото блюда" hidden>
-          <label class="photo-button">＋ Добавить фото<input id="dish-photo" type="file" accept="image/*"></label>
+          <label class="photo-button"><span>＋</span>Добавить фото<input id="dish-photo" type="file" accept="image/*"></label>
         </div>
         <div class="editor-fields">
           <label>Название блюда *<input name="name" required autofocus></label>
@@ -162,9 +163,9 @@
             <option>Десерты</option><option>Закуски</option>
           </select></label>
           <label class="full-field">Описание<textarea name="description" rows="3"></textarea></label>
-          <label>Цена, ₽ *<input name="price" type="number" min="0.01" step="0.01" required></label>
+          <label>Цена, ₽ *<input name="price" type="number" max="9999999" min="0.01" step="0.01" required></label>
           <label>Статус<select name="status"><option>В меню</option><option>Скрыто</option></select></label>
-          <label class="full-field">Метки<input name="tags" placeholder="Например, Хит, Популярное"></label>
+          <label class="full-field">Метки<input name="tags" placeholder="Новая метка"><span id="tags"></span></label>
         </div>
         <output id="dish-status" role="status"></output>
         <div class="editor-actions">

@@ -425,3 +425,273 @@ main{padding:9px 14px 14px;min-width:0}header{min-height:44px;margin-bottom:10px
 @media (max-width: 380px) {
   .editor-fields { grid-template-columns: minmax(0, 1fr); }
 }
+.profile small,.dishes small {display:block;color:#60738a;font-size:10px;margin-top:3px;text-align:left}
+.dishes {counter-reset:rank}
+#popular .dishes li {grid-template-columns:19px 39px minmax(0,1fr) max-content;font-size:11px;counter-increment:rank}
+#popular .dishes li::before {content:counter(rank);text-align:center;border-radius:50%;background:#eef4fc;line-height:19px}
+#popular .dishes li:first-child::before {background:#b3eee2}
+#popular .dishes li img {grid-column:2;width:39px;height:31px}
+#popular .dishes li b {grid-column:4}
+.dishes a {color:inherit;font-weight:700;text-decoration:none}
+.dishes a:hover {color:#1269d8;text-decoration:underline}
+#dialog-content a.editor-button {display:inline-block;text-decoration:none;margin-left:6px}
+.mobile-period select {flex:1;border:none;background:white;font:inherit}
+.chart {position:relative}
+.chart svg {overflow:visible}
+.chart-tip {position:absolute;top:39px;transform:translateX(-50%);background:white;padding:9px;width:118px;line-height:1.6;font-size:11px;box-shadow:0 2px 9px #1232;pointer-events:none}
+.chart-dots circle {cursor:pointer}
+@media(min-width:1101px){
+ .app {padding:9px 14px;grid-template-columns:202px minmax(0,1fr)}
+ .side nav a {font-size:12px;min-height:42px}
+ .side .logo b {font-size:19px}
+ header b {font-size:25px}
+ header h1,.period-control select,.stats article small {font-size:11px}
+ .stats article {min-height:90px}
+ .card h2 {font-size:14px}
+ .grid {grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr)}
+ .orders {display:flex;flex-direction:column}
+ .orders .tabs {order:-1;gap:7px;margin-bottom:8px;border:0}
+ .orders .tabs button {background:#eef3fa;padding:7px 10px;border:0;border-radius:5px;font-size:10px;color:#243950}
+ .orders .tabs button.on {background:#0874ef;color:white}
+ .orders td,.orders th,.booking-list * {font-size:10px}
+ .orders td,.orders th {padding:6px 4px}
+ .chart svg {height:132px}
+ .chart .days {font-size:10px}
+}
+@media(max-width:400px){
+ #popular .dishes li {column-gap:5px;font-size:10px}
+}
+.chart svg,.chart .days {margin-left:44px;width:calc(100% - 52px)}
+.scale {position:absolute;display:flex;flex-direction:column;justify-content:space-between;height:150px;font-size:10px;color:#52637a;text-align:right}
+@media(min-width:1101px){
+ .scale {height:132px}
+ .grid {grid-template-rows:218px auto}
+ #popular {align-self:start}
+ #bookings {margin-top:55px;align-self:start}
+ .orders .tabs {margin:0 0 4px}
+ .orders h2 {margin-bottom:5px}
+ .orders table tr {height:29px}
+ .orders td {padding:4px}
+}
+@media(max-width:650px){
+ .app .side {background:white;color:#14283d;padding:12px 14px}
+ .side .logo {grid-template-columns:32px auto;gap:2px}
+ .side .logo small {color:#61758c}
+ main header {position:absolute;right:12px;top:11px;margin:0;padding:0}
+ main header>div:first-child {display:none}
+ .grid {display:flex;flex-direction:column}
+ #popular {order:-2}
+ .orders {order:-1}
+ .stats article:nth-child(n+3) {order:2}
+ .chart svg,.scale {height:130px}
+}
+@media(max-width:650px){
+ .app .side .logo b {color:#14283d;display:block;font-size:16px}
+ .app .side .logo {display:grid;grid-template-columns:32px auto;justify-content:start}
+ .stats article small {white-space:normal;overflow:visible}
+ .orders .tabs {display:flex;flex-wrap:wrap;gap:3px}
+ .orders table {min-width:0;width:100%}
+ .orders tr>*:nth-child(2),.orders tr>*:nth-child(4) {display:none}
+ .orders tr>* {padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
+}
+.logo .brand-icon img {width:32px;height:31px;filter:none;border-radius:6px}
+.profile img.avatar {width:31px;height:31px;opacity:1;border-radius:50%}
+.stats article:last-child em {display:flex;align-items:center;gap:5px;color:#ffa900;font-size:15px}
+.stats article:last-child em small {font-size:8px;line-height:1.1;max-width:48px}
+#edit-order {width:min(380px,94vw)}
+#new-dish {width:min(610px,94vw)}
+.order-items li {grid-template-columns:32px 1fr auto auto;font-size:12px}
+.order-items small {color:#61758a}
+#edit-order .editor-actions button {flex:1;font-size:12px}
+.editor-fields :is(input,textarea,select) {font-size:13px}
+.editor-fields label {font-size:12px}
+.modal .dialog-head h2 {font-size:16px}
+#new-dish .photo-button span {display:block;font-size:26px;color:#74849b}
+#dialog-content .editor-button {margin-bottom:6px}
+@media(min-width:651px){
+ #dish-form {display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:14px}
+ #dish-form .dish-photo-controls {display:flex;flex-direction:column;align-items:stretch;gap:10px;grid-row:1/3}
+ #dish-form #dish-preview {width:100%;height:92px;object-fit:cover}
+ #dish-form .photo-button {display:grid;justify-items:center;align-content:center;min-height:110px;background:#f3f7fb;border:1px dashed #bed0df;font-size:12px}
+ #dish-form .editor-fields {grid-template-columns:repeat(12,minmax(0,1fr))}
+ #dish-form label:nth-child(-n+2) {grid-column:span 6}
+ #dish-form label:nth-child(n+4) {grid-column:span 4}
+ #dish-form .editor-actions,#dish-status {grid-column:2}
+ #dish-form .editor-actions button {min-width:115px}
+}
+@media(max-width:650px){
+ .order-items li small,.stats article:last-child em small {display:none}
+ .order-items li {grid-template-columns:30px 1fr auto}
+ .stats article:last-child em {font-size:12px}
+ .app .side .logo {column-gap:8px}
+}
+#tags {display:flex;gap:3px;flex-wrap:wrap}
+#tags button {border:0;background:#eaf1fa;color:#213956;border-radius:4px;padding:3px;font-size:10px;max-width:100%;overflow-wrap:anywhere}
+@media(min-width:651px){
+ #dish-form .editor-fields {align-items:start}
+ #dish-form .editor-fields label:nth-child(5) {grid-column:span 3}
+ #dish-form .editor-fields label:nth-child(6) {grid-column:span 5}
+}
+@media(max-width:650px){.user .profile img.avatar {display:block;width:28px;height:28px}.user .profile {display:flex}}
+@media(min-width:1101px){
+ .app {padding:9px 14px 8px;max-width:1193px}
+ .app main {padding:8px 1px 5px 18px}
+ .app .side {background:#182939;padding:10px;min-height:0}
+ .side .logo {grid-template-columns:34px 1fr;column-gap:15px;padding:4px 6px 19px;row-gap:3px}
+ .side .logo small {font-size:12px}
+ .side nav a {padding:10px 14px;gap:21px;font-size:12px}
+ .side nav a img {width:19px;height:19px}
+ .side nav a i {min-width:18px;font-size:11px}
+ .side nav a:first-child {gap:14px;padding-right:6px}
+ main header {margin:0 0 14px;padding:0 13px 0 23px;min-height:51px}
+ header h1 {font-size:12px;color:#51617b}
+ .user {border:0;background:transparent;gap:18px;padding:0}
+ .user .profile,.user .period-control {border:1px solid #e3ebf1;border-radius:6px;background:#fff;padding:5px 10px}
+ .user .period-control {width:184px;justify-content:space-between;height:33px}
+ .user .profile {gap:10px}
+ .stats {gap:11px;margin-bottom:12px}
+ .stats article {min-height:92px;grid-template-columns:45px minmax(0,1fr);column-gap:15px;padding:9px 12px;row-gap:3px}
+ .stats .stat-icon {width:44px;height:44px;align-self:center}
+ .stats .stat-icon img {width:24px;height:24px}
+ .stats article strong {font-size:19px}
+ .stats article>small {font-weight:600;color:#26364a}
+ .stats article em {font-size:10px;font-weight:500}
+ .stats article:last-child em small {white-space:normal;font-size:7px;line-height:1;overflow:visible}
+ .grid {gap:12px;grid-template-rows:212px auto}
+ .card {border-color:#edf2f7;box-shadow:0 2px 6px #2b628a0d}
+ .chart {padding:10px 15px 10px 20px}
+ .chart h2 select {width:95px;height:30px;font-size:11px}
+ .chart svg {height:119px;margin:6px 0 0 49px;width:calc(100% - 61px);background:repeating-linear-gradient(#ebf1f6 0 1px,transparent 1px 25%),repeating-linear-gradient(90deg,#ebf1f6 0 1px,transparent 1px 14.28%)}
+ .chart .stroke {stroke-width:2}
+ .chart .fill {opacity:.78;fill:#cce4ff}
+ .scale {height:132px}
+ .chart-tip {top:36px;width:100px;line-height:1.45;font-size:10px;border-radius:5px}
+ .chart-tip strong {display:block;font-size:13px}
+ .chart .days {margin:5px 0 0 34px;width:calc(100% - 34px)}
+ #popular {padding:12px 16px 8px}
+ #popular .dishes li {min-height:43px;border:none}
+ #popular .dishes li b {font-size:12px}
+ #popular .dishes small {font-size:10px}
+ .card h2 a {font-size:11px}
+ #bookings {margin-top:45px;padding:12px 14px}
+ #bookings .booking-row {min-height:49px;border:none;gap:13px}
+ #bookings time {padding:10px;font-size:11px}
+ #bookings .booking-row span {font-weight:600;font-size:11px}
+ #bookings .booking-row small {font-weight:400}
+ .orders {padding:0 14px 6px;background:linear-gradient(transparent 27px,#fff 27px);border:0}
+ .orders .tabs {padding-left:10px;background:none;margin:0 0 10px}
+ .orders .tabs button {padding:6px 11px}
+ .orders th {background:#f4f8fc}
+ .orders td,.orders th {font-size:11px}
+ .orders td:nth-child(1),.orders td:nth-child(5),.orders th {font-weight:600}
+ .orders mark {font-size:10px}
+}
+@media(min-width:1101px){
+ main header {min-height:48px;transform:translateY(-4px)}
+ .side nav {min-width:0;grid-template-columns:100%}
+ .side nav a {min-width:0;width:100%;box-sizing:border-box}
+ .side nav a:first-child {font-size:11px;gap:10px}
+ .side nav a:first-child i {display:none}
+ .side nav a:not(:first-child) img {width:24px;height:22px;filter:none;margin:-2px -3px;border-radius:6px}
+ .side nav a:nth-child(2) {padding-right:34px}
+ .stats {grid-template-columns:1fr 1fr 1fr 1.12fr}
+
+ .stats article {transform:none;padding-bottom:13px}
+ .chart-tip {margin-left:-18px}
+ #popular {padding-bottom:6px}
+ #popular h2 {margin-bottom:4px}
+ #bookings .booking-row {min-height:47px}
+ .orders .tabs {margin-bottom:4px}
+ .orders table tr {height:28px}
+ .orders table td {padding:3px 4px}
+ .orders table td:nth-child(3) {width:24%}
+ .orders table td:nth-child(1) {width:12%}
+ .orders table td:nth-child(2) {width:9%}
+ .orders table td:nth-child(4) {width:14%}
+ .orders table td:nth-child(5) {width:13%}
+ .orders table td:nth-child(6) {width:17%}
+ .app .side {border-radius:9px 0 0 9px;align-self:stretch}
+}
+@media(max-width:650px){
+ .stats article:nth-child(n+3),#popular .dishes li:nth-child(n+4) {display:none}
+ .stats article {min-height:80px}
+ #popular .dishes li {min-height:58px}
+ #popular .dishes li img {width:42px;height:34px}
+ #popular .dishes li::before {display:none}
+ #popular .dishes li {grid-template-columns:44px 1fr auto}
+ #popular .dishes li img {grid-column:1}
+ #popular .dishes li b {grid-column:3}
+ .app .side {min-height:60px}
+ .app .side .logo {padding:0 0 0 6px}
+ .chart-tip strong {display:block}
+}
+.stats .stat-icon img[src*="stat"] {filter:none;border-radius:50%}
+.stats .income {background:#acf0cf}
+.stats .sales {background:#dbecfa}
+.stats .check {background:#e4dffa}
+.stats .rating {background:#ffeaba}
+@media(min-width:1101px){
+ .app main header {margin-bottom:11px}
+ .side nav a:first-child {gap:20px;font-size:12px}
+ .side nav a:first-child i {display:none}
+ .orders {align-self:start}
+ #bookings .booking-row {padding-block:4px;margin:0;min-height:47px}
+ #bookings {padding-bottom:7px}
+ .app main {padding-bottom:0}
+ .orders .tabs button {padding-inline:13px}
+ .orders .tabs {gap:8px}
+ .orders tbody td:nth-child(4) {width:13%}
+ .orders tbody td:nth-child(6) {width:18%}
+
+ .orders table th {color:#25354f}
+ .stats .stat-icon img {width:26px;height:26px}
+}
+@media(max-width:650px){
+ .mobile-nav a.active img {filter:invert(36%) sepia(96%) saturate(3902%) hue-rotate(204deg)}
+}
+.side nav a:not(:first-child) img {width:19px;height:19px;margin:0;border-radius:0;filter:brightness(0) invert(1)}
+.logo .brand-icon {width:32px;height:32px;background:transparent}
+.logo .brand-icon img {width:100%;height:100%}
+.profile img.avatar {object-fit:cover;object-position:center 31%}
+img[src$="/pizza.jpg"] {object-position:center 68%}
+img[src$="/carbonara.jpg"] {object-position:right center}
+img[src$="/dessert.jpg"] {object-position:center 80%}
+#popular .dishes li img,.order-items img {object-fit:cover}
+.stats .rating img {fill:currentColor}
+@media(max-width:650px){.side .brand-icon{width:28px;height:28px}}
+.chart .chart-tip {margin:0;pointer-events:none;z-index:3;width:115px}
+.chart-dots circle {stroke:transparent;stroke-width:10;pointer-events:all}
+.chart-dots circle:is(:hover,:focus-visible) {stroke:#1678ff35;outline:none}
+.stats article .stat-icon {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  align-self:center;
+  margin:0;
+  padding:0;
+  line-height:0;
+}
+.stats .stat-icon img {display:block;margin:0;padding:0}
+@media(min-width:851px){
+ .stats article {grid-template-rows:16px 26px 18px;padding-block:10px;align-content:center}
+ .stats article>small,.stats article>strong,.stats article>em {margin:0;align-self:center}
+}
+#dialog-content .booking-row {
+ display:grid;
+ grid-template-columns:58px minmax(0,1fr) 112px;
+ gap:14px;
+ align-items:center;
+ padding:14px 0;
+ font-size:13px;
+ line-height:1.4;
+}
+#dialog-content .booking-row + .booking-row {border-top:1px solid #e5edf5}
+#dialog-content .booking-row time {text-align:center;padding:8px 0;font-variant-numeric:tabular-nums}
+#dialog-content .booking-row span {font-weight:600}
+#dialog-content .booking-row small {margin-top:3px;font-size:12px;font-weight:400;color:#60758c}
+#dialog-content .booking-toggle {padding:7px 3px;font-size:12px}
+@media(max-width:480px){
+ #dialog-content .booking-row {grid-template-columns:44px minmax(0,1fr) 88px;gap:6px;font-size:11px}
+ #dialog-content .booking-toggle {font-size:10px}
+ #dialog-content .booking-row small {font-size:11px}
+}

@@ -1,5 +1,14 @@
 # Фотографии блюд
 
+Новые фотографии [Unsplash](https://unsplash.com/license)
+
+- [pizza.jpg](https://images.unsplash.com/photo-1574071318508-1cdbab80d002)
+- [salad.jpg](https://images.unsplash.com/photo-1550304943-4f24f54ddde9)
+- [dessert.jpg](https://images.unsplash.com/photo-1571877227200-a0d98ea607e9)
+- [toast.jpg](https://images.unsplash.com/photo-1572695157366-5e585ab2b69f)
+
+## Wikimedia Commons
+
 Фотографии загружены из Wikimedia Commons. Перед публикацией проверьте условия лицензии на страницах файлов.
 
 - [Пицца Маргарита](https://commons.wikimedia.org/wiki/File:Margherita_Originale.JPG)
