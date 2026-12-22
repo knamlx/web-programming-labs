@@ -16,7 +16,7 @@
 | 8 | Создание веб-интерфейса с использованием Bootstrap | [Папка](lab-8/) | [Word](lab-8/Отчет_практическая_работа_8.docx) | [Открыть страницу](https://knamlx.github.io/web-programming-labs/lab-8/) |
 | 9 | Использование JavaScript для взаимодействия с DOM | [Папка](lab-9/) | [Word](lab-9/Отчет_практическая_работа_9.docx) | [Открыть страницу](https://knamlx.github.io/web-programming-labs/lab-9/) |
 | 10 | Создание и интеграция React компонент | [Папка](lab-10/) | [Word](lab-10/Отчет_практическая_работа_10.docx) | [Открыть страницу](https://knamlx.github.io/web-programming-labs/lab-10/dist/) |
-| 11 | Разработка Backend-приложения на Node.js с использованием PostgreSQL | [Папка](lab-11/) | [Word](lab-11/Отчет_практическая_работа_11.docx) | [Инструкция запуска](lab-11/README.md) |
+| 11 | Разработка Backend-приложения на Node.js с использованием PostgreSQL | [Папка](lab-11/) | [Word](lab-11/Отчет_практическая_работа_11.docx) | [Открыть демо](https://knamlx.github.io/web-programming-labs/lab-11/public/) · [Запуск API](lab-11/README.md) |
 | 12 | Разработка Backend-приложения на Python Flask с использованием PostgreSQL | [Папка](lab-12/) | [Word](lab-12/Отчет_практическая_работа_12.docx) | [Инструкция запуска](lab-12/README.md) |
 
 ## Запуск
@@ -37,4 +37,4 @@
 | [№11](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-11.yml) | REST API на Node.js с отдельной PostgreSQL |
 | [№12](https://github.com/knamlx/web-programming-labs/actions/workflows/lab-12.yml) | REST API на Flask с отдельной PostgreSQL |
 
-Для страниц работ 9 и 10 также используется общий [workflow GitHub Pages](https://github.com/knamlx/web-programming-labs/actions/workflows/pages/pages-build-deployment). Все запуски доступны в разделе [Actions](https://github.com/knamlx/web-programming-labs/actions). Серверные приложения работ 11 и 12 требуют работающих сервера и базы данных.
+Для страниц работ 9, 10 и 11 также используется общий [workflow GitHub Pages](https://github.com/knamlx/web-programming-labs/actions/workflows/pages/pages-build-deployment). Все запуски доступны в разделе [Actions](https://github.com/knamlx/web-programming-labs/actions). Серверные приложения работ 11 и 12 требуют работающих сервера и базы данных.

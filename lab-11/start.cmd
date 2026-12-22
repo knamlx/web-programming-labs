@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-npm start
+call npm run build && node scripts/start-local.js
 pause

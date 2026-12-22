@@ -1,0 +1,141 @@
+{
+  "pizzas": [
+    {
+      "id": 1,
+      "name": "Классическая",
+      "description": "Томатный соус и моцарелла",
+      "base_price": 200
+    },
+    {
+      "id": 2,
+      "name": "Белая",
+      "description": "Сливочный соус и моцарелла",
+      "base_price": 230
+    }
+  ],
+  "sizes": [
+    {
+      "id": 1,
+      "diameter": 25,
+      "price": 150
+    },
+    {
+      "id": 2,
+      "diameter": 30,
+      "price": 250
+    },
+    {
+      "id": 3,
+      "diameter": 35,
+      "price": 350
+    },
+    {
+      "id": 4,
+      "diameter": 32,
+      "price": 250
+    }
+  ],
+  "bases": [
+    {
+      "id": 1,
+      "name": "Классическая",
+      "price": 0
+    },
+    {
+      "id": 2,
+      "name": "Тонкая",
+      "price": 0
+    },
+    {
+      "id": 3,
+      "name": "Сырный борт",
+      "price": 100
+    }
+  ],
+  "ingredients": [
+    {
+      "id": 1,
+      "name": "Пепперони",
+      "category": "Мясо",
+      "price": 80
+    },
+    {
+      "id": 2,
+      "name": "Шампиньоны",
+      "category": "Овощи",
+      "price": 40
+    },
+    {
+      "id": 3,
+      "name": "Томаты",
+      "category": "Овощи",
+      "price": 30
+    },
+    {
+      "id": 4,
+      "name": "Моцарелла",
+      "category": "Сыры",
+      "price": 50
+    },
+    {
+      "id": 5,
+      "name": "Оливки",
+      "category": "Овощи",
+      "price": 40
+    },
+    {
+      "id": 6,
+      "name": "Базилик",
+      "category": "Зелень",
+      "price": 30
+    },
+    {
+      "id": 7,
+      "name": "Курица",
+      "category": "Мясо",
+      "price": 70
+    },
+    {
+      "id": 8,
+      "name": "Бекон",
+      "category": "Мясо",
+      "price": 70
+    },
+    {
+      "id": 9,
+      "name": "Перец",
+      "category": "Овощи",
+      "price": 30
+    },
+    {
+      "id": 10,
+      "name": "Лук",
+      "category": "Овощи",
+      "price": 30
+    },
+    {
+      "id": 11,
+      "name": "Чеддер",
+      "category": "Сыры",
+      "price": 50
+    },
+    {
+      "id": 12,
+      "name": "Ветчина",
+      "category": "Мясо",
+      "price": 60
+    },
+    {
+      "id": 13,
+      "name": "Песто",
+      "category": "Соусы",
+      "price": 40
+    },
+    {
+      "id": 14,
+      "name": "Барбекю",
+      "category": "Соусы",
+      "price": 30
+    }
+  ]
+}
