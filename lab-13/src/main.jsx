@@ -27,6 +27,7 @@ import {
   Star,
 } from "lucide-react";
 import { useJournal, add, signIn, signOut } from "./journal";
+import { exercises, Movement } from "./Movement";
 
 const workouts = [
   {
@@ -431,6 +432,7 @@ function Workout({ index, close, open }) {
     [left, setLeft] = useState(60),
     [end, run] = useState(null);
   const count = w.minutes;
+  const current = w.items[pos % w.items.length];
   useEffect(() => {
     if (!end) return;
     const tick = () => {
@@ -456,15 +458,18 @@ function Workout({ index, close, open }) {
   }
   return (
     <>
-      <div className="detail">
-        <Photo index={index} />
+      <Movement name={current} />
+      <progress max={count * 60} value={(pos + 1) * 60 - left} />
+      <div className="interval">
+        <span>
+          Интервал {pos + 1} из {count} · {w.level}
+        </span>
         <Favorite index={index} />
       </div>
-      <progress max={count * 60} value={(pos + 1) * 60 - left} />
-      <p>
-        Интервал {pos + 1} из {count} · {w.level}
-      </p>
-      <h2>{w.items[pos % w.items.length]}</h2>
+      <div className="instruction" aria-live="polite">
+        <h2>{current}</h2>
+        <p>{exercises[current][2]}</p>
+      </div>
       <div className="timer">
         <button
           disabled={!pos}

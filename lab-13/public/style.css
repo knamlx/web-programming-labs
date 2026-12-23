@@ -539,11 +539,32 @@ input {
 .danger {
   background: #bf264b;
 }
-.detail {
-  position: relative;
+
+.movement {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  background: #f1f1ff;
 }
-.detail .photo {
-  aspect-ratio: 2;
+.instruction p {
+  font-size: 14px;
+  color: #494968;
+  margin: 5px 0 0;
+}
+.interval {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.interval .heart {
+  position: static;
+  min-height: 44px;
+  width: 44px;
+}
+.instruction + .timer {
+  margin: 12px 0;
 }
 progress {
   width: 100%;
@@ -770,17 +791,12 @@ progress {
     width: 78px;
     flex-shrink: 0;
   }
-  .detail .photo {
-    width: 100%;
-  }
   .heart {
     position: static;
     width: 44px;
     min-height: 44px;
   }
-  .detail .heart {
-    position: absolute;
-  }
+
   .filters {
     gap: 5px;
   }
