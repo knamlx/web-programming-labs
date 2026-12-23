@@ -3,13 +3,15 @@ import os
 import sys
 import tempfile
 import unittest
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 folder = tempfile.TemporaryDirectory()
 os.environ.update(RITM_DATA=folder.name, RITM_PATH="/", RITM_HTTPS="0")
-from server import app
+from server import app, watchers, wait_lock
 
 
 class SyncTest(unittest.TestCase):
@@ -29,6 +31,22 @@ class SyncTest(unittest.TestCase):
         r = self.sync(self.a, self.item)
         self.assertEqual(r.json["events"], [self.item])
         self.assertEqual(self.sync(self.a, cursor=r.json["cursor"]).json["events"], [])
+
+    def test_live_update(self):
+        self.b.post("/api/login", json=self.data)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            response = pool.submit(self.b.post, "/api/sync", json=dict(owner=self.owner, wait=True))
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                with wait_lock:
+                    if self.owner in watchers:
+                        break
+                time.sleep(0.01)
+            else:
+                self.fail("Ожидание изменений не началось")
+            self.sync(self.a, self.item)
+            self.assertEqual(response.result(timeout=2).json["events"], [self.item])
+        self.assertNotIn(self.owner, watchers)
 
     def test_validation_and_rollback(self):
         invalid = dict(self.item, id=str(uuid4()), steps=-1)

@@ -9,7 +9,6 @@ import {
   UserRound,
   Cloud,
   CloudOff,
-  RefreshCw,
   Plus,
   ChevronRight,
   Target,
@@ -27,7 +26,7 @@ import {
   CalendarDays,
   Star,
 } from "lucide-react";
-import { useJournal, add, signIn, signOut, sync } from "./journal";
+import { useJournal, add, signIn, signOut } from "./journal";
 
 const workouts = [
   {
@@ -117,34 +116,46 @@ window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   promptInstall = e;
 });
-function useWorker() {
-  const [waiting, set] = useState(null);
+function useWorker(blocked) {
+  const [updated, setUpdated] = useState(false);
   useEffect(() => {
     if (!navigator.serviceWorker) return;
-    let updating = false;
+    let controlled = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (updating) location.reload();
+      if (controlled) setUpdated(true);
+      controlled = true;
     });
     navigator.serviceWorker
       .register("./service-worker.js", { scope: "./", updateViaCache: "none" })
       .then((reg) => {
-        function offer() {
-          if (reg.waiting && navigator.serviceWorker.controller)
-            set(() => () => {
-              updating = true;
-              reg.waiting.postMessage("activate");
-            });
-        }
-        offer();
-        reg.addEventListener("updatefound", () =>
-          reg.installing?.addEventListener("statechange", offer),
-        );
-        window.addEventListener("online", () => reg.update().catch(() => {}));
-        window.addEventListener("focus", () => reg.update().catch(() => {}));
+        const check = () => {
+          if (!document.hidden && navigator.onLine)
+            reg.update().catch(() => {});
+        };
+        window.addEventListener("online", check);
+        document.addEventListener("visibilitychange", check);
+        setInterval(check, 15 * 60 * 1000);
       })
       .catch(() => {});
   }, []);
-  return waiting;
+  useEffect(() => {
+    if (!updated || blocked) return;
+    const apply = () => {
+      if (
+        !document.hidden &&
+        navigator.onLine &&
+        !document.querySelector("dialog[open]")
+      )
+        location.reload();
+    };
+    document.addEventListener("visibilitychange", apply);
+    window.addEventListener("online", apply);
+    apply();
+    return () => {
+      document.removeEventListener("visibilitychange", apply);
+      window.removeEventListener("online", apply);
+    };
+  }, [updated, blocked]);
 }
 
 function Ring({ value, goal, label }) {
@@ -521,12 +532,10 @@ function Account({ close }) {
               ? "Нет связи с сервером. Записи остаются на этом устройстве."
               : pending
                 ? "Записей в очереди: " + pending
-                : "Дневник синхронизирован. Для доступа на другом устройстве войдите там под тем же логином."}
+                : busy
+                  ? "Синхронизация…"
+                  : "Дневник обновляется автоматически. На другом устройстве войдите под тем же логином."}
           </p>
-          <button className="primary" disabled={busy} onClick={sync}>
-            <RefreshCw />
-            Обновить данные
-          </button>
           <button
             className="link finish"
             disabled={sending || busy || !!pending}
@@ -767,7 +776,7 @@ function App() {
     [installed, install] = useState(
       matchMedia("(display-mode: standalone)").matches,
     );
-  const update = useWorker();
+  useWorker(!!modal || busy || (account && pending > 0));
   const [today, change] = useState(day());
   useEffect(() => {
     const t = setInterval(() => change(day()), 20000);
@@ -849,11 +858,6 @@ function App() {
             </button>
           </div>
         </header>
-        {update && (
-          <button className="notice" onClick={update}>
-            Новая версия · Обновить <RefreshCw size={16} />
-          </button>
-        )}
         {offline && (
           <div role="status" className="notice">
             {account

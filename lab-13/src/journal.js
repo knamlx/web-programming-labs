@@ -67,7 +67,7 @@ export function add(data) {
   });
   sync();
 }
-async function post(endpoint, data) {
+async function post(endpoint, data, signal = AbortSignal.timeout(12000)) {
   const headers = { "Content-Type": "application/json" };
   if (pages && account?.session) headers["X-Ritm-Session"] = account.session;
   const r = await fetch(base + endpoint, {
@@ -76,7 +76,7 @@ async function post(endpoint, data) {
     credentials: pages ? "omit" : "same-origin",
     redirect: "error",
     body: JSON.stringify(data),
-    signal: AbortSignal.timeout(12000),
+    signal,
     cache: "no-store",
   });
   const json = await r.json().catch(() => ({}));
@@ -91,7 +91,72 @@ async function post(endpoint, data) {
     });
   return json;
 }
-export async function sync() {
+let timer,
+  waiting,
+  failures = 0;
+function stopWaiting() {
+  clearTimeout(timer);
+  waiting?.abort();
+  waiting = null;
+}
+function schedule(delay = 0) {
+  clearTimeout(timer);
+  if (!account || expired || document.hidden || !navigator.onLine) return;
+  timer = setTimeout(() => {
+    if (journal.pending.length || unavailable) sync();
+    else watch();
+  }, delay);
+}
+function failed(err) {
+  if (err.status === 401) expired = true;
+  else unavailable = true;
+  failures = Math.min(failures + 1, 5);
+}
+function retryDelay() {
+  return failures ? Math.min(30000, 1000 * 2 ** (failures - 1)) : 0;
+}
+// В каждый момент времени открыта одна подписка. Локальное изменение
+// прерывает ожидание и сразу отправляется вместе с накопленной очередью.
+async function watch() {
+  if (!account || busy || waiting || document.hidden || expired) return;
+  const controller = new AbortController();
+  waiting = controller;
+  const { id: owner } = account;
+  const cursor = journal.cursor;
+  let delay = 0;
+  const timeout = setTimeout(() => controller.abort(), 23000);
+  try {
+    const result = await post(
+      "sync",
+      { owner, cursor, wait: true },
+      controller.signal,
+    );
+    if (waiting !== controller || account?.id !== owner) return;
+    failures = 0;
+    const latest = load();
+    if (latest.cursor === cursor && result.events.length) {
+      save({
+        ...latest,
+        cursor: result.cursor,
+        events: latest.events.concat(result.events),
+      });
+    }
+    delay = result.retry_ms || 150;
+  } catch (err) {
+    if (waiting !== controller) return;
+    failed(err);
+    publish();
+    delay = retryDelay();
+  } finally {
+    clearTimeout(timeout);
+    if (waiting === controller) {
+      waiting = null;
+      schedule(delay);
+    }
+  }
+}
+async function sync() {
+  stopWaiting();
   if (!account || busy || !navigator.onLine || expired) {
     publish();
     return;
@@ -111,22 +176,24 @@ export async function sync() {
       });
       if (account?.id !== owner) return;
       unavailable = false;
+      failures = 0;
       const latest = load();
       if (latest.cursor !== cur.cursor) continue;
       const sent = new Set(batch.map((e) => e.id));
-      save({
-        cursor: result.cursor,
-        events: latest.events.concat(result.events),
-        pending: latest.pending.filter((e) => !sent.has(e.id)),
-      });
+      if (result.events.length || batch.length)
+        save({
+          cursor: result.cursor,
+          events: latest.events.concat(result.events),
+          pending: latest.pending.filter((e) => !sent.has(e.id)),
+        });
       more = result.more || journal.pending.length > 0;
     }
   } catch (err) {
-    if (err.status === 401) expired = true;
-    else unavailable = true;
+    failed(err);
   } finally {
     busy = false;
     publish();
+    schedule(retryDelay());
   }
 }
 export async function signIn(action, form) {
@@ -157,9 +224,11 @@ export async function signIn(action, form) {
 export async function signOut() {
   if (journal.pending.length || busy)
     throw new Error("Сначала дождитесь синхронизации всех записей.");
+  stopWaiting();
   try {
     await post("logout", {});
   } catch {
+    schedule();
     throw new Error("Для выхода нужно подключение к серверу.");
   }
   localStorage.removeItem(storageKey());
@@ -178,11 +247,19 @@ window.addEventListener("storage", (e) => {
   }
 });
 window.addEventListener("online", sync);
-window.addEventListener("offline", publish);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) sync();
+window.addEventListener("offline", () => {
+  stopWaiting();
+  publish();
 });
-setInterval(() => {
-  if (!document.hidden && account) sync();
-}, 10000);
+window.addEventListener("pagehide", stopWaiting);
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) sync();
+});
+window.addEventListener("focus", () => {
+  if (!document.hidden && !waiting) sync();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopWaiting();
+  else sync();
+});
 sync();

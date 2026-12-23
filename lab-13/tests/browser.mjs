@@ -64,10 +64,13 @@ const expectSteps = (p, n) =>
       String(n),
     n,
   );
-async function pull(p) {
-  await p.click(".account");
-  await p.click("dialog .primary");
-  await p.click("dialog header button");
+async function measure(from, to, amount, expected, label) {
+  await from.click(".heading .primary");
+  await from.fill("[name=steps]", String(amount));
+  const start = Date.now();
+  await from.click("dialog .primary");
+  await expectSteps(to, expected);
+  console.log(label, Date.now() - start, "ms");
 }
 try {
   const a = await device(1366, 900, false),
@@ -75,8 +78,8 @@ try {
   await screen(a, "start");
   await auth(b, true);
   await auth(a, false);
-  await record(a, 5240);
-  await expectSteps(b, 5240);
+  await measure(a, b, 5000, 5000, "desktop -> phone");
+  await measure(b, a, 240, 5240, "phone -> desktop");
   await b.context().setOffline(true);
   await b.reload({ waitUntil: "domcontentloaded" });
   await expectSteps(b, 5240);
@@ -105,7 +108,11 @@ try {
     .locator(".record")
     .filter({ hasText: "Силовая тренировка" })
     .waitFor();
-  await a.locator(".record button").first().click();
+  await a
+    .locator(".record")
+    .filter({ hasText: "Силовая тренировка" })
+    .locator("button")
+    .click();
   await a.click(".danger");
   await b
     .locator(".record")

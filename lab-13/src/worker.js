@@ -10,11 +10,9 @@ self.addEventListener("install", (event) => {
         cache.addAll(
           FILES.map((path) => new Request(local(path), { cache: "reload" })),
         ),
-      ),
+      )
+      .then(() => self.skipWaiting()),
   );
-});
-self.addEventListener("message", (e) => {
-  if (e.data === "activate") self.skipWaiting();
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(

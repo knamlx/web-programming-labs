@@ -7,4 +7,4 @@ COPY server.py .
 COPY public public
 USER ritm
 EXPOSE 8000
-CMD ["gunicorn","--workers=1","--threads=4","--bind=0.0.0.0:8000","server:app"]
+CMD ["gunicorn","--workers=1","--threads=16","--bind=0.0.0.0:8000","server:app"]

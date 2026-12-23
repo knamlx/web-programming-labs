@@ -5,6 +5,7 @@ import re
 import secrets
 import sqlite3
 import time
+from threading import BoundedSemaphore, Event, Lock
 from datetime import date
 from pathlib import Path
 from contextlib import closing
@@ -22,6 +23,11 @@ COOKIE_PATH = os.getenv("RITM_PATH", "/")
 COOKIE = "ritm_sid"
 PAGES = "https://knamlx.github.io"
 MONTH = 60 * 60 * 24 * 30
+# Ожидание не должно занимать все потоки Gunicorn. При большой нагрузке
+# клиент получает обычный ответ и проверяет обновления по таймеру.
+wait_slots = BoundedSemaphore(10)
+wait_lock = Lock()
+watchers = {}
 
 
 def session_token():
@@ -180,20 +186,12 @@ def validate(event):
         abort(400, "Неизвестное действие")
 
 
-@app.post("/api/sync")
-def sync():
-    obj = body()
-    cursor = obj.get("cursor", 0)
-    pending = obj.get("events", [])
-    if (type(cursor) is not int or not 0 <= cursor < 2**53
-            or not isinstance(pending, list) or len(pending) > 100):
-        abort(400, "Некорректный пакет")
+def exchange(owner, cursor, pending):
     with closing(connect()) as db, db:
         user = db.execute("SELECT owner FROM sessions WHERE token=? AND expires>?",
                           (session_token(), time.time())).fetchone()
-        if not user or user["owner"] != obj.get("owner"):
+        if not user or user["owner"] != owner:
             abort(401, "Войдите в свой аккаунт")
-        owner = user["owner"]
         for event in pending:
             validate(event)
             db.execute("""INSERT INTO events(owner,event_id,payload) VALUES(?,?,?)
@@ -201,8 +199,47 @@ def sync():
                        (owner, event["id"], json.dumps(event, ensure_ascii=False)))
         rows = db.execute("""SELECT seq,payload FROM events WHERE owner=? AND seq>?
                              ORDER BY seq LIMIT 500""", (owner, cursor)).fetchall()
+    # Только после фиксации изменений в SQLite.
+    if pending:
+        with wait_lock:
+            for listener in watchers.get(owner, ()):
+                listener.set()
     return dict(cursor=rows[-1]["seq"] if rows else cursor, more=len(rows) == 500,
                 events=[json.loads(row["payload"]) for row in rows])
+
+
+@app.post("/api/sync")
+def sync():
+    obj = body()
+    owner = obj.get("owner")
+    cursor = obj.get("cursor", 0)
+    pending = obj.get("events", [])
+    if (type(cursor) is not int or not 0 <= cursor < 2**53
+            or not isinstance(pending, list) or len(pending) > 100):
+        abort(400, "Некорректный пакет")
+    if not isinstance(owner, str):
+        abort(401, "Войдите в свой аккаунт")
+    if pending or obj.get("wait") is not True:
+        return exchange(owner, cursor, pending)
+    if not wait_slots.acquire(blocking=False):
+        return dict(**exchange(owner, cursor, []), retry_ms=2000)
+
+    # Подписываемся до чтения, чтобы не пропустить запись между SELECT и wait.
+    listener = Event()
+    with wait_lock:
+        watchers.setdefault(owner, set()).add(listener)
+    try:
+        result = exchange(owner, cursor, [])
+        if result["events"]:
+            return result
+        listener.wait(15)  # Соединение с SQLite уже закрыто.
+        return exchange(owner, cursor, [])
+    finally:
+        with wait_lock:
+            watchers[owner].remove(listener)
+            if not watchers[owner]:
+                del watchers[owner]
+        wait_slots.release()
 
 
 if __name__ == "__main__":
