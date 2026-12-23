@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useJournal, add, signIn, signOut, sync } from "./journal";
 
+const localOnly = location.hostname.endsWith(".github.io");
 const workouts = [
   {
     title: "Силовая тренировка",
@@ -499,6 +500,20 @@ function Account({ close }) {
   const [register, set] = useState(false),
     [error, fail] = useState(""),
     [sending, wait] = useState(false);
+  if (localOnly)
+    return (
+      <>
+        <p>
+          На GitHub Pages дневник хранится только в этом браузере. Записи не
+          переносятся на сервер.
+        </p>
+        <p>
+          Для общего дневника откройте версию с синхронизацией на обоих
+          устройствах и войдите в один аккаунт.
+        </p>
+        <a href="https://185.174.138.60/ritm/">Открыть Ритм на сервере</a>
+      </>
+    );
   async function act(fn) {
     wait(true);
     fail("");
@@ -778,15 +793,17 @@ function App() {
     window.scrollTo(0, 0);
   }, [page]);
   const s = total(entries.filter((e) => e.day === today));
-  const status = offline
-    ? "Без сети"
-    : expired
-      ? "Нужен вход"
-      : !account
-        ? "Войти"
-        : pending
-          ? "В очереди: " + pending
-          : "Синхронизировано";
+  const status = localOnly
+    ? "Локально"
+    : offline
+      ? "Без сети"
+      : expired
+        ? "Нужен вход"
+        : !account
+          ? "Войти"
+          : pending
+            ? "В очереди: " + pending
+            : "Синхронизировано";
   async function setup() {
     if (promptInstall) {
       await promptInstall.prompt();
@@ -941,7 +958,9 @@ function App() {
         {!account && (
           <button className="local" onClick={() => open({ kind: "account" })}>
             <UserRound size={18} />
-            Записи на этом устройстве · Подключить синхронизацию
+            {localOnly
+              ? "Данные только в этом браузере · О синхронизации"
+              : "Записи на этом устройстве · Подключить синхронизацию"}
           </button>
         )}
       </main>
