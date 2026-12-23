@@ -1,4 +1,5 @@
 @echo off
 cd /d "%~dp0"
-.venv\Scripts\python.exe run.py
+chcp 65001 >nul
+.venv\Scripts\python.exe -X utf8 run.py
 pause

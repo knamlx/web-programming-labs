@@ -21,7 +21,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: lab12_pizza
+          POSTGRES_DB: lab12_tasks
         ports:
           - 5432:5432
         options: >-
@@ -32,7 +32,7 @@ jobs:
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: '5432'
-      DB_NAME: lab12_pizza
+      DB_NAME: lab12_tasks
       DB_USER: postgres
       DB_PASSWORD: postgres
       PORT: '5012'
