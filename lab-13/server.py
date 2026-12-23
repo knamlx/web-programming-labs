@@ -20,7 +20,14 @@ DATA = Path(os.getenv("RITM_DATA", "instance"))
 DATA.mkdir(exist_ok=True, parents=True)
 COOKIE_PATH = os.getenv("RITM_PATH", "/")
 COOKIE = "ritm_sid"
+PAGES = "https://knamlx.github.io"
 MONTH = 60 * 60 * 24 * 30
+
+
+def session_token():
+    if request.headers.get("Origin") == PAGES:
+        return request.headers.get("X-Ritm-Session")
+    return request.cookies.get(COOKIE)
 
 
 def connect():
@@ -54,6 +61,12 @@ def index():
 
 @app.after_request
 def headers(response):
+    if request.path.startswith("/api/") and request.headers.get("Origin") == PAGES:
+        response.headers["Access-Control-Allow-Origin"] = PAGES
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Ritm-Session"
+        response.headers["Access-Control-Max-Age"] = "3600"
+        response.vary.add("Origin")
     response.headers["Cache-Control"] = "no-store" if request.path.startswith("/api/") else "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = (
@@ -111,8 +124,10 @@ def auth(action):
             uid = row["id"]
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",
-                   (time.time(), request.cookies.get(COOKIE)))
+                   (time.time(), session_token()))
         db.execute("INSERT INTO sessions VALUES(?,?,?)", (token, uid, int(time.time()) + MONTH))
+    if request.headers.get("Origin") == PAGES:
+        return jsonify(id=uid, login=login, session=token)
     response = jsonify(id=uid, login=login)
     response.set_cookie(COOKIE, token, max_age=MONTH, httponly=True, samesite="Strict",
                         secure=os.getenv("RITM_HTTPS") == "1", path=COOKIE_PATH)
@@ -123,7 +138,7 @@ def auth(action):
 def logout():
     body()
     with closing(connect()) as db, db:
-        db.execute("DELETE FROM sessions WHERE token=?", (request.cookies.get(COOKIE),))
+        db.execute("DELETE FROM sessions WHERE token=?", (session_token(),))
     response = jsonify(ok=True)
     response.delete_cookie(COOKIE, path=COOKIE_PATH)
     return response
@@ -175,7 +190,7 @@ def sync():
         abort(400, "Некорректный пакет")
     with closing(connect()) as db, db:
         user = db.execute("SELECT owner FROM sessions WHERE token=? AND expires>?",
-                          (request.cookies.get(COOKIE), time.time())).fetchone()
+                          (session_token(), time.time())).fetchone()
         if not user or user["owner"] != obj.get("owner"):
             abort(401, "Войдите в свой аккаунт")
         owner = user["owner"]

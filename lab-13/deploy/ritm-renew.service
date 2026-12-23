@@ -1,0 +1,5 @@
+[Unit]
+Description=Renew Ritm HTTPS certificate
+[Service]
+Type=oneshot
+ExecStart=/opt/moodle-certbot/bin/certbot renew --quiet --cert-name ritm.185-174-138-60.sslip.io

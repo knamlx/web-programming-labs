@@ -1,4 +1,4 @@
-const CACHE = "ritm-6a2042069698ab";
+const CACHE = "ritm-3df7be2d7cc27d";
 const FILES = ["app.js","fonts.css","fonts/geist-cyrillic-wght-normal-BEAKL7Jp.woff2","fonts/geist-latin-wght-normal-BgDaEnEv.woff2","icons/icon-192.png","icons/icon-512.png","icons/ritm.svg","index.html","manifest.json","style.css","workouts.webp"];
 const root = self.registration.scope;
 const local = (path) => new URL(path, root).href;

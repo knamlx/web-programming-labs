@@ -22,7 +22,7 @@ async function device(width, height, mobile) {
   p.on("console", (m) => {
     if (m.type() === "error") console.log(m.text().slice(0, 140));
   });
-  await p.goto(url);
+  await p.goto((mobile && process.argv[3]) || url);
   await p.waitForFunction(() => navigator.serviceWorker?.controller);
   assert(
     await p.evaluate(async () =>
@@ -73,8 +73,8 @@ try {
   const a = await device(1366, 900, false),
     b = await device(390, 844, true);
   await screen(a, "start");
-  await auth(a, true);
-  await auth(b, false);
+  await auth(b, true);
+  await auth(a, false);
   await record(a, 5240);
   await expectSteps(b, 5240);
   await b.context().setOffline(true);

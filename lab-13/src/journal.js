@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 const prefix = "ritm.v1.";
+const pages = location.origin === "https://knamlx.github.io";
+const base = pages
+  ? "https://ritm.185-174-138-60.sslip.io/ritm/api/"
+  : "./api/";
 const accountKey = prefix + "account";
 const read = (key) => JSON.parse(localStorage.getItem(key) || "null");
 const storageKey = () => prefix + (account?.id || "guest");
@@ -64,14 +68,23 @@ export function add(data) {
   sync();
 }
 async function post(endpoint, data) {
-  const r = await fetch("./api/" + endpoint, {
+  const headers = { "Content-Type": "application/json" };
+  if (pages && account?.session) headers["X-Ritm-Session"] = account.session;
+  const r = await fetch(base + endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
+    credentials: pages ? "omit" : "same-origin",
+    redirect: "error",
     body: JSON.stringify(data),
     signal: AbortSignal.timeout(12000),
     cache: "no-store",
   });
-  const json = await r.json();
+  const json = await r.json().catch(() => ({}));
+  if (r.status === 429)
+    throw Object.assign(
+      new Error("Слишком много попыток. Повторите через минуту."),
+      { status: 429 },
+    );
   if (!r.ok)
     throw Object.assign(new Error(json.error || "Ошибка запроса"), {
       status: r.status,
@@ -127,7 +140,9 @@ export async function signIn(action, form) {
   } catch (err) {
     throw err.status
       ? err
-      : new Error("Нет связи с сервером. Дневник доступен без сети.");
+      : new Error(
+          "Нет ответа от сервера. Записи сохранены на устройстве. Проверьте соединение или смените сеть.",
+        );
   }
   const guest = !account ? load().pending : [];
   account = profile;
