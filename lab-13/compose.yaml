@@ -1,0 +1,21 @@
+name: ritm-lab13
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8773:8000"
+    environment:
+      RITM_PATH: /ritm/
+      RITM_HTTPS: "1"
+    volumes:
+      - journal:/data
+    restart: unless-stopped
+    mem_limit: 384m
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+volumes:
+  journal:
